@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Rx · Voice Rx prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7f8; --surface:#fff; --surface-2:#f8fafa; --text:#17211f; --muted:#667573; --faint:#98a4a2;
+  --border:#e4e9e9; --border-strong:#d3dcdb;
+  --primary:#3b877d; --primary-strong:#2e6f66; --primary-soft:#e8f4f1; --primary-ink:#1f5a52;
+  --amber:#9a5b00; --amber-soft:#fff3d9; --amber-line:#f0c46c;
+  --red:#b42318; --red-soft:#fdeceb;
+  --hl-sym:#ffe7c2; --hl-exam:#dfe9ff; --hl-dx:#efe2ff; --hl-med:#cdeee7; --hl-adv:#dcf3d6; --hl-inv:#d6ecff; --hl-fu:#ffdcea; --hl-vit:#ffe0d6;
+  --hist:#5a4ec4; --hist-soft:#f1efff; --hist-line:#cbc4f6;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 2px 10px rgba(16,24,40,.05);
+  --shadow-lg:0 24px 60px rgba(15,35,32,.22);
+  --r:14px; --r-sm:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1413; --surface:#151d1c; --surface-2:#1a2423; --text:#e5eeec; --muted:#9db0ad; --faint:#6f817e;
+    --border:#243130; --border-strong:#2f3f3d;
+    --primary:#5db1a5; --primary-strong:#7cc8bc; --primary-soft:#173430; --primary-ink:#a3ddd3;
+    --amber:#f2b84f; --amber-soft:#2e2412; --amber-line:#7a5a1d;
+    --red:#ff8a80; --red-soft:#3a1916;
+    --hl-sym:#4a3713; --hl-exam:#1e2d4d; --hl-dx:#33244d; --hl-med:#164039; --hl-adv:#1f3a1b; --hl-inv:#16334d; --hl-fu:#4a1f31; --hl-vit:#4a2418;
+    --hist:#b4abff; --hist-soft:#211d3b; --hist-line:#463f7c;
+    --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Header ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);border-top:4px solid #2b3533}
+.top-in{display:flex;align-items:center;gap:14px;padding:14px 28px}
+.back{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--text)}
+.back:hover{background:var(--surface-2)}
+.avatar{width:52px;height:52px;border-radius:50%;background:#d6f2ec;color:#1f5a52;display:grid;place-items:center;font-weight:600}
+@media (prefers-color-scheme:dark){.avatar{background:#1d3d38;color:#a3ddd3}}
+.pt-name{font-weight:600;font-size:17px;display:flex;align-items:center;gap:4px}
+.pt-meta{color:var(--muted);font-size:13px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:9px;font-weight:600;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-strong)}
+@media (prefers-color-scheme:dark){.btn-primary{color:#0b1a18}}
+.btn-primary:disabled{background:var(--border-strong);color:var(--faint);cursor:not-allowed}
+.btn-ghost{color:var(--primary-ink)}
+.btn-ghost:hover{background:var(--primary-soft)}
+.btn-outline{border:1.5px solid var(--primary);color:var(--primary-ink);background:var(--surface)}
+.btn-outline:hover{background:var(--primary-soft)}
+.btn-sm{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.new-badge{font-size:10.5px;font-weight:600;background:var(--primary);color:#fff;border-radius:999px;padding:1px 7px;margin-left:2px}
+@media (prefers-color-scheme:dark){.new-badge{color:#0b1a18}}
+
+/* ---------- Layout ---------- */
+.page{display:grid;grid-template-columns:clamp(300px,33vw,610px) minmax(0,1fr);gap:30px;padding:30px 20px 120px 20px;max-width:1920px}
+.left{display:flex;flex-direction:column;gap:18px;align-self:start;position:sticky;top:104px}
+.right{display:flex;flex-direction:column;gap:30px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.side{display:flex;align-items:center;gap:16px;padding:16px 20px;min-height:72px}
+.side .ic{width:50px;height:50px;border-radius:10px;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center}
+.side h3{margin:0;font-size:15.5px;font-weight:600}
+.side .sub{font-size:12.5px;color:var(--muted)}
+.side .link{white-space:nowrap;margin-left:auto;color:var(--primary);font-weight:600;font-size:15px;padding:6px 10px;border-radius:8px}
+.side .link:hover{background:var(--primary-soft)}
+
+.vr-card{padding:20px;border:1.5px dashed color-mix(in srgb,var(--primary) 45%,transparent);background:linear-gradient(180deg,var(--primary-soft),var(--surface) 70%)}
+.vr-card h3{margin:0 0 4px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.vr-card p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.vr-flow{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none;flex-wrap:wrap}
+.vr-flow li{font-size:12.5px;color:var(--primary-ink);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 12px}
+.vr-stat{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.vr-stat b{color:var(--primary-ink)}
+
+/* ---------- Rx sections ---------- */
+.sec-h{display:flex;align-items:center;gap:16px;padding:18px 26px 18px 30px;border-bottom:1px solid var(--border)}
+.sec-h .ic{width:50px;height:50px;border-radius:10px;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center}
+.sec-h h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sec-h .count{font-size:12px;font-weight:600;color:var(--primary-ink);background:var(--primary-soft);border-radius:999px;padding:1px 9px}
+.sec-h .icon-btn{margin-left:auto}
+.sec-b{padding:24px 30px 26px}
+.search{display:flex;align-items:center;gap:12px;height:60px;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 20px;background:var(--surface);color:var(--faint);transition:border-color .15s}
+.search:focus-within{border-color:var(--primary)}
+.search input{flex:1;border:0;outline:0;background:none;font-size:16px;color:var(--text);min-width:0}
+.search input::placeholder{color:var(--faint)}
+.search kbd{font-family:inherit;font-size:11.5px;border:1px solid var(--border);border-radius:6px;padding:1px 7px;color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips:not(:empty){margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:5px 6px 5px 14px;font-size:13.5px;max-width:100%}
+.chip.v{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 35%,transparent)}
+.chip .chip-t{cursor:text;overflow-wrap:anywhere}
+.chip .mic-dot{color:var(--primary);display:inline-flex}
+.chip .mic-dot svg{width:13px;height:13px}
+.chip button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.chip button:hover{background:var(--red-soft);color:var(--red)}
+.chip button svg{width:13px;height:13px}
+.chip-edit{border:0;outline:0;background:none;font-size:13.5px;min-width:60px;width:auto}
+.flash{animation:flash 2.4s ease-out}
+tr.flash{animation:none}tr.flash td{animation:flashbg 2.4s ease-out}
+@keyframes flashbg{0%,30%{background:var(--primary-soft)}100%{background:transparent}}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}25%{box-shadow:0 0 0 6px color-mix(in srgb,var(--primary) 18%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+
+.med-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--border);border-radius:var(--r-sm)}
+.med-wrap:empty{display:none}
+table.med{width:100%;border-collapse:collapse;min-width:860px}
+table.med th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:10px 12px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+table.med td{padding:8px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+table.med tr:last-child td{border-bottom:0}
+table.med tr.v td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+table.med input,table.med select,.field{width:100%;height:38px;border:1px solid transparent;border-radius:8px;background:transparent;padding:0 8px;font-size:13.5px}
+table.med input:hover,table.med select:hover{border-color:var(--border)}
+table.med input:focus,table.med select:focus{border-color:var(--primary);outline:0;background:var(--surface)}
+.med-name{display:flex;align-items:center;gap:4px}
+.med-name input{font-weight:600}
+.gen{font-size:11.5px;color:var(--muted);padding-left:8px}
+.mic-tag{display:inline-flex;color:var(--primary)}
+.mic-tag svg{width:14px;height:14px}
+
+.split{display:grid;grid-template-columns:1fr 1fr}
+.split>div+div{border-left:1px solid var(--border)}
+.split .sec-h{border-bottom:0}
+.split .sec-b{padding-top:6px}
+.fu-input{display:flex;align-items:center;height:60px;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 16px 0 20px;gap:10px}
+.fu-input:focus-within{border-color:var(--primary)}
+.fu-input input{flex:1;border:0;outline:0;background:none;font-size:16px;min-width:0}
+.fu-input .mic-tag{margin-right:2px}
+.quick{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.quick button{border:1px solid var(--border-strong);border-radius:999px;padding:8px 18px;font-size:13.5px;color:var(--primary-ink);font-weight:500}
+.quick button:hover{background:var(--primary-soft)}
+.notes{position:relative}
+.notes textarea{width:100%;height:180px;border:1px solid var(--border);border-radius:var(--r-sm);padding:16px 20px;resize:vertical;font-size:15px;background:var(--surface);outline:0}
+.notes textarea:focus{border-color:var(--primary)}
+.notes .ct{position:absolute;right:16px;bottom:14px;font-size:12px;color:var(--muted)}
+.custom{display:flex;justify-content:center;align-items:center;gap:10px;padding:22px;color:var(--primary-ink);font-weight:600;font-size:16px;width:100%}
+.custom:hover{background:var(--primary-soft)}
+.mod-count{text-align:right;color:var(--muted);font-size:13px;margin-top:-18px}
+
+/* ---------- FAB ---------- */
+.fab{position:fixed;right:28px;bottom:28px;z-index:30;display:flex;align-items:center;gap:10px;height:58px;padding:0 22px 0 18px;border-radius:999px;background:var(--primary);color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 28px color-mix(in srgb,var(--primary) 45%,transparent)}
+.fab:hover{background:var(--primary-strong)}
+@media (prefers-color-scheme:dark){.fab{color:#0b1a18}}
+.fab .ring{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+
+/* ---------- Overlays ---------- */
+.scrim{position:fixed;inset:0;background:rgba(12,24,22,.42);z-index:50;display:none;backdrop-filter:blur(2px)}
+.scrim.open{display:block}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:20px;box-shadow:var(--shadow-lg);display:none}
+.modal.open{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%)}}
+.m-h{display:flex;align-items:center;gap:12px;padding:20px 24px 0}
+.m-h h2{margin:0;font-size:19px;font-weight:600}
+.m-h .icon-btn:last-child{margin-left:auto}
+.m-b{padding:16px 24px 24px}
+.pill{font-size:12px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--primary)}
+
+/* Voice capture */
+.cap{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+.mic-btn{position:relative;width:104px;height:104px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px color-mix(in srgb,var(--primary) 40%,transparent);transition:transform .15s,background .15s}
+.mic-btn svg{width:40px;height:40px;stroke-width:1.7}
+.mic-btn:hover{transform:scale(1.03)}
+@media (prefers-color-scheme:dark){.mic-btn{color:#0b1a18}}
+.listening .mic-btn{background:#c0392b;color:#fff}
+.listening .mic-btn::before,.listening .mic-btn::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(192,57,43,.35);animation:ripple 1.8s ease-out infinite}
+.listening .mic-btn::after{animation-delay:.9s}
+@keyframes ripple{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
+.cap-status{margin-top:16px;font-weight:600;font-size:15px}
+.cap-hint{color:var(--muted);font-size:13px;text-align:center;max-width:460px;margin-top:2px}
+.bars{display:flex;align-items:center;gap:3px;height:34px;margin-top:12px}
+.bars span{width:4px;border-radius:3px;background:var(--primary);height:4px;transition:height .08s}
+.listening .bars span{background:#c0392b}
+.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;margin-top:4px}
+.ts-box{margin-top:18px}
+.ts-box label{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.ts-box textarea{width:100%;min-height:118px;max-height:220px;border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2);resize:vertical;outline:0;font-size:14px;line-height:1.55}
+.ts-box textarea:focus{border-color:var(--primary);background:var(--surface)}
+.msg{margin-top:12px;font-size:13px;border-radius:10px;padding:10px 12px;display:none}
+.msg.show{display:block}
+.msg.warn{background:var(--amber-soft);color:var(--amber)}
+.msg.info{background:var(--primary-soft);color:var(--primary-ink)}
+.samples{margin-top:18px}
+.samples h4{margin:0 0 8px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sample{text-align:left;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.sample:hover{border-color:var(--primary);background:var(--primary-soft)}
+.sample b{display:block;font-size:13.5px;font-weight:600}
+.sample span{font-size:12px;color:var(--muted)}
+.m-f{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:16px 24px;border-top:1px solid var(--border);flex-wrap:wrap}
+.m-f .left-act{margin-right:auto;display:flex;gap:6px}
+.proc{padding:34px 10px 26px;display:none}
+.processing .proc{display:block}
+.processing .cap,.processing .ts-box,.processing .samples,.processing .m-f,.processing .msg{display:none}
+.proc ol{list-style:none;margin:0 auto;padding:0;max-width:340px;display:flex;flex-direction:column;gap:14px}
+.proc li{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:15px}
+.proc li .st{width:26px;height:26px;border-radius:50%;border:2px solid var(--border-strong);display:grid;place-items:center}
+.proc li.active{color:var(--text)}
+.proc li.active .st{border-color:var(--primary);border-top-color:transparent;animation:spin .8s linear infinite}
+.proc li.done{color:var(--text)}
+.proc li.done .st{background:var(--primary);border-color:var(--primary);color:#fff}
+.proc li .st svg{width:14px;height:14px;stroke-width:2.6}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Review drawer ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(760px,100vw);background:var(--bg);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{transform:none}
+.dr-h{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 24px 0}
+.dr-title{display:flex;align-items:center;gap:12px}
+.dr-title h2{margin:0;font-size:19px;font-weight:600}
+.dr-title .icon-btn{margin-left:auto}
+.dr-sum{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px;font-size:13px;color:var(--muted)}
+.dr-sum .flagc{color:var(--amber);font-weight:600}
+.tabs{display:flex;gap:4px}
+.tabs button{padding:10px 14px;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2.5px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--primary-ink);border-color:var(--primary)}
+.dr-b{flex:1;overflow:auto;padding:18px 24px 30px}
+.rg{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.rg-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.rg-h h3{margin:0;font-size:15px;font-weight:600}
+.rg-h .n{font-size:12px;color:var(--muted)}
+.rg-h .btn-sm{margin-left:auto}
+.rg-empty{padding:12px 16px;color:var(--faint);font-size:13px}
+.ri{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.ri:last-child{border-bottom:0}
+.ri.flag{background:var(--amber-soft);box-shadow:inset 3px 0 0 var(--amber-line)}
+.ri.off{opacity:.5}
+.ri.off .ri-text{text-decoration:line-through}
+.cb{padding-top:8px}
+.cb input{width:18px;height:18px;accent-color:var(--primary);cursor:pointer}
+.ri-main{flex:1;min-width:0}
+.ri-text{width:100%;height:36px;border:1px solid transparent;border-radius:8px;padding:0 8px;margin-left:-8px;background:transparent;font-size:14.5px;font-weight:500}
+.ri-text:hover{border-color:var(--border)}
+.ri-text:focus{border-color:var(--primary);outline:0;background:var(--surface)}
+.ri-meta{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.ev{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--muted);font-style:italic}
+.ev svg{width:13px;height:13px;margin-top:3px;color:var(--primary)}
+.note{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--amber);font-weight:500}
+.note svg{width:14px;height:14px;margin-top:2px}
+.tag{display:inline-block;font-size:11.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:0 6px;color:var(--muted);font-style:normal;width:max-content}
+.miss-note{font-size:12px;color:var(--faint)}
+.ri-act{display:flex;gap:4px;align-items:center;padding-top:2px}
+.btn-confirm{height:32px;padding:0 12px;border-radius:8px;background:var(--surface);border:1.5px solid var(--amber-line);color:var(--amber);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.btn-confirm:hover{background:var(--amber-soft)}
+.btn-confirm svg{width:14px;height:14px}
+.ok-tag{font-size:12px;color:var(--primary-ink);display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.ok-tag svg{width:13px;height:13px}
+.rm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 6px}
+.rm-grid label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted)}
+.rm-grid .wide{grid-column:1/-1}
+.rm-grid input,.rm-grid select{height:36px;border:1px solid var(--border);border-radius:8px;padding:0 8px;background:var(--surface);font-size:13.5px;color:var(--text);width:100%}
+.rm-grid input:focus,.rm-grid select:focus{border-color:var(--primary);outline:0}
+.rm-grid .miss{border-style:dashed;border-color:var(--amber-line)}
+.brand-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.brand-row .ri-text{width:auto;flex:1;min-width:160px;font-weight:600;font-size:15px}
+.vit-row{display:flex;align-items:center;gap:8px}
+.vit-row .lbl{font-weight:500;min-width:110px}
+.vit-row input{width:110px;height:34px;border:1px solid var(--border);border-radius:8px;padding:0 8px;background:var(--surface)}
+.vit-row .u{color:var(--muted);font-size:13px}
+.dr-f{background:var(--surface);border-top:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dr-f .hint{font-size:12.5px;color:var(--amber);font-weight:500;margin-right:auto;display:flex;gap:6px;align-items:center}
+.dr-f .hint.ok{color:var(--muted);font-weight:400}
+.dr-f .hint svg{width:15px;height:15px}
+.ts-view{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;font-size:15px;line-height:1.9}
+.ts-view mark{border-radius:4px;padding:1px 2px;color:inherit}
+.hl-sym{background:var(--hl-sym)}.hl-exam{background:var(--hl-exam)}.hl-dx{background:var(--hl-dx)}.hl-med{background:var(--hl-med);font-weight:600}.hl-adv{background:var(--hl-adv)}.hl-inv{background:var(--hl-inv)}.hl-fu{background:var(--hl-fu)}.hl-vit{background:var(--hl-vit)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.legend span{font-size:12px;border-radius:6px;padding:2px 8px}
+.ts-meta{font-size:12.5px;color:var(--muted);margin-top:12px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+
+/* Settings */
+.eng{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eng label{border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;display:block}
+.eng label:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.eng input{accent-color:var(--primary)}
+.eng b{font-size:14px}
+.eng p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.fgroup{margin-top:16px;display:flex;flex-direction:column;gap:6px}
+.fgroup>span{font-size:12.5px;color:var(--muted);font-weight:500}
+.fgroup input[type=text],.fgroup input[type=password],.fgroup select{height:42px;border:1px solid var(--border);border-radius:10px;padding:0 12px;background:var(--surface);outline:0}
+.fgroup input:focus,.fgroup select:focus{border-color:var(--primary)}
+.fine{font-size:12px;color:var(--muted)}
+.fine a{color:var(--primary-ink)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}
+.chk input{accent-color:var(--primary)}
+.gem-only{display:none}
+.gem .gem-only{display:block}
+
+/* Vitals modal */
+.vit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vit-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.vit-grid input{height:42px;border:1px solid var(--border);border-radius:10px;padding:0 12px;background:var(--surface);outline:0;color:var(--text)}
+.vit-grid input:focus{border-color:var(--primary)}
+
+/* Rx preview */
+.rx-doc{border:1px solid var(--border);border-radius:12px;padding:24px 26px;background:var(--surface);font-size:13.5px}
+.rx-doc .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:14px}
+.rx-doc .hd b{font-size:17px}
+.rx-doc h4{margin:14px 0 4px;font-size:12.5px;color:var(--primary-ink);font-weight:600}
+.rx-doc p{margin:0}
+.rx-doc table{width:100%;border-collapse:collapse;margin-top:4px}
+.rx-doc td,.rx-doc th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}
+.rx-doc th{color:var(--muted);font-weight:500}
+.rx-sym{font-size:26px;font-weight:600;color:var(--primary);font-family:Georgia,serif;line-height:1}
+.disclaim{font-size:11.5px;color:var(--faint);margin-top:16px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:80;background:#1d2a28;color:#fff;border-radius:12px;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:14px;font-size:14px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .2s;max-width:calc(100vw - 24px)}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{color:#8fe0d3;font-weight:600;padding:4px 8px;border-radius:6px}
+.toast button:hover{background:rgba(255,255,255,.08)}
+
+/* Responsive */
+@media (max-width:1100px){.page{grid-template-columns:1fr}.left{position:static}}
+@media (max-width:720px){
+  .top-in{padding:12px 14px;gap:10px;flex-wrap:wrap}
+  .avatar{width:42px;height:42px}
+  .top-actions .btn-ghost .lbl,.top-actions .hide-sm{display:none}
+  .page{padding:16px 12px 110px;gap:18px}
+  .right{gap:18px}
+  .sec-h{padding:14px 16px}.sec-b{padding:16px}
+  .sec-h .ic,.side .ic{width:42px;height:42px}
+  .split{grid-template-columns:1fr}.split>div+div{border-left:0;border-top:1px solid var(--border)}
+  .sample-grid{grid-template-columns:1fr}
+  .rm-grid{grid-template-columns:1fr 1fr}
+  .eng{grid-template-columns:1fr}
+  .fab{right:16px;bottom:16px;height:54px}
+  .fab .lbl{display:none}.fab{padding:0 12px}
+  .dr-b,.dr-h{padding-left:14px;padding-right:14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body *{visibility:hidden}
+  #rx-print,#rx-print *{visibility:visible}
+  #rx-print{position:absolute;left:0;top:0;width:100%}
+  .modal{box-shadow:none;transform:none;left:0;top:0;position:absolute;max-height:none;width:100%}
+}
+
+/* ---------- History suggestions ---------- */
+.gap{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:12px 14px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:13.5px}
+.gap svg{margin-top:2px}
+.gap b{font-weight:600}
+.hist{border-top:1px solid var(--border);background:var(--hist-soft)}
+.hist-h{display:flex;align-items:center;gap:8px;padding:12px 16px 8px;color:var(--hist);font-weight:600;font-size:14px;flex-wrap:wrap}
+.hist-sub{font-weight:400;color:var(--muted);font-size:12.5px}
+.hist-h .btn-sm{margin-left:auto;color:var(--hist)}
+.sug{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 46px;border-top:1px dashed var(--hist-line)}
+.sug-main{flex:1;min-width:0}
+.sug-main b{font-weight:600;font-size:14.5px}
+.sug-pat{font-size:13px}
+.sug-why{font-size:12px;color:var(--muted)}
+.btn.hadd{border-color:var(--hist);color:var(--hist);background:var(--surface)}
+.btn.hadd:hover{background:var(--hist-soft)}
+.btn.hadd svg{width:15px;height:15px}
+.ri.hrow{box-shadow:inset 3px 0 0 var(--hist)}
+.htag{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--hist);font-weight:500}
+.htag svg{width:13px;height:13px;margin-top:3px}
+.rm-grid .usual{border-color:var(--hist-line);background:var(--hist-soft)}
+.usual-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--hist-soft)}
+.usual-lbl{display:inline-flex;gap:6px;align-items:center;color:var(--hist);font-weight:600;font-size:13px;margin-right:4px}
+.usual-lbl svg{width:15px;height:15px}
+.usual-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hist-line);background:var(--surface);border-radius:999px;padding:5px 12px 5px 8px;font-size:13px;font-weight:500}
+.usual-chip span{color:var(--muted);font-weight:400}
+.usual-chip svg{width:14px;height:14px;color:var(--hist)}
+.usual-chip:hover{border-color:var(--hist)}
+.usual-all{font-size:13px;font-weight:600;color:var(--hist);padding:5px 8px;border-radius:8px}
+.usual-all:hover{background:var(--surface)}
+table.med tr.h td:first-child{box-shadow:inset 3px 0 0 var(--hist)}
+.mic-tag.h{color:var(--hist)}
+.sample.wide{grid-column:1/-1;border-color:var(--hist-line);background:var(--hist-soft)}
+/* ---------- Menu + test log ---------- */
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:44px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;min-width:230px;z-index:40}
+.menu button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;font-size:14px;text-align:left}
+.menu button:hover{background:var(--surface-2)}
+.log-table{overflow:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px;max-height:46vh}
+.log-table:empty{display:none}
+.log-table table{border-collapse:collapse;width:100%;font-size:12.5px}
+.log-table th,.log-table td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.log-table th{background:var(--surface-2);color:var(--muted);font-weight:500;position:sticky;top:0}
+
+/* ---------- Docked Voice Rx panel ---------- */
+.btn-outline.on{background:var(--primary-soft)}
+.vpanel{position:sticky;top:104px;align-self:start;height:calc(100vh - 124px);min-height:480px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.vp-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--border);flex:none}
+.vp-h .ic{width:36px;height:36px;border-radius:9px;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center}
+.vp-h h2{margin:0;font-size:17px;font-weight:600}
+.vp-h .sp{margin-left:auto}
+.vview{flex:1;min-height:0;display:flex;flex-direction:column}
+.v-scroll{flex:1;min-height:0;overflow:auto;padding:16px 18px}
+.vview .m-f{padding:12px 16px;flex:none}
+.vview .m-f .left-act{margin-right:auto}
+.vpanel .mic-btn{width:88px;height:88px}
+.vpanel .mic-btn svg{width:34px;height:34px}
+.vpanel .sample-grid{grid-template-columns:1fr 1fr}
+.vpanel .eng{grid-template-columns:1fr}
+.vpanel .dr-h{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px 0;flex:none}
+.vpanel .dr-title{display:flex;align-items:center;gap:8px}
+.vpanel .dr-title h3{margin:0;font-size:15px;font-weight:600}
+.vpanel .dr-title .btn{padding:0 10px 0 6px}
+.vpanel .dr-sum{margin:8px 0 10px}
+.vpanel .dr-b{flex:1;min-height:0;overflow:auto;padding:14px 14px 24px;background:var(--bg)}
+.vpanel .dr-f{flex:none;flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px}
+.vpanel .dr-f .hint{margin:0}
+.dr-btns{display:flex;gap:8px;justify-content:flex-end}
+.vpanel .rm-grid{grid-template-columns:1fr 1fr}
+.vpanel .ri{padding:12px 12px;gap:10px}
+.vpanel .sug{padding:10px 12px 10px 14px}
+.vpanel .gap{margin:12px}
+.vpanel .vit-row .lbl{min-width:92px}
+.vpanel .vit-row input{width:90px}
+body.panel-open .page{grid-template-columns:clamp(230px,19vw,400px) minmax(0,1fr) clamp(380px,30vw,500px);gap:20px}
+body.panel-open .fab{display:none}
+@media (max-width:1200px){
+  body.panel-open .page{grid-template-columns:clamp(230px,26vw,400px) minmax(0,1fr)}
+  .vpanel{position:fixed;top:86px;right:0;bottom:0;height:auto;min-height:0;width:min(440px,100vw);border-radius:0;z-index:35;box-shadow:var(--shadow-lg)}
+}
+@media (max-width:1100px){body.panel-open .page{grid-template-columns:1fr}}
+@media (max-width:720px){.vpanel{top:0;width:100vw;z-index:45;border:0}.vpanel .sample-grid{grid-template-columns:1fr}}
+
+body.panel-open .vr-card{display:none}
+.side .ic{flex:none}
+body.panel-open .side{padding:12px 14px;gap:12px;min-height:64px}
+body.panel-open .side .ic{width:40px;height:40px}
+body.panel-open .side h3{font-size:14px;line-height:1.35}
+body.panel-open .side .link{font-size:13.5px;padding:6px 8px}
+body.panel-open .sec-h{padding:16px 20px}
+body.panel-open .sec-b{padding:18px 20px 20px}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="back" aria-label="Back" data-act="soon"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div class="avatar" aria-hidden="true">RA</div>
+    <div>
+      <div class="pt-name">raj <svg class="i" style="width:15px;height:15px;color:var(--muted)" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="pt-meta">M, 22y</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-outline" data-act="vtoggle" id="vr-toggle"><span data-icon="mic"></span>Voice Rx<span class="new-badge hide-sm">New</span></button>
+      <button class="btn btn-ghost" data-act="soon"><span data-icon="pen"></span><span class="lbl">Customize</span></button>
+      <button class="btn btn-primary" data-act="endvisit"><span data-icon="logout"></span>End Visit</button>
+      <div class="menu-wrap"><button class="icon-btn" aria-label="More options" data-act="menu"><span data-icon="dots"></span></button>
+        <div class="menu" id="menu" hidden>
+          <button data-act="newpatient"><span data-icon="refresh"></span>New patient (clear Rx)</button>
+          <button data-act="testlog"><span data-icon="list"></span>Test log</button>
+          <button data-act="settings"><span data-icon="gear"></span>Voice Rx settings</button>
+        </div></div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <aside class="left">
+    <div class="card side"><span class="ic" data-icon="heart"></span><div><h3>Vitals &amp; Body Composition</h3><div class="sub" id="vitals-sub"></div></div><button class="link" data-act="vitals">View &amp; Add</button></div>
+    <div class="card side"><span class="ic" data-icon="clipboard"></span><h3>Medical History</h3><button class="link" data-act="soon">View &amp; Add</button></div>
+    <div class="card side"><span class="ic" data-icon="file"></span><h3>Private Notes</h3><button class="link" data-act="soon">View &amp; Add</button></div>
+    <div class="card side"><span class="ic" data-icon="folder"></span><h3>Medical Records</h3><button class="link" data-act="soon">View &amp; Add</button></div>
+    <div class="card vr-card">
+      <h3><span data-icon="mic"></span>Voice Rx</h3>
+      <p>Talk through the consult as you normally would. Voice Rx fills what it hears, suggests the medicines you usually prescribe for the diagnosis, and you approve every line.</p>
+      <ul class="vr-flow"><li>Speak</li><li>Review</li><li>Add to Rx</li></ul>
+      <button class="btn btn-primary" data-act="voice"><span data-icon="mic"></span>Start Voice Rx</button>
+      <div class="vr-stat" id="vr-saved" hidden></div>
+      <div class="vr-stat" id="vr-stat">Engine: <b id="eng-label">On-device (free)</b> · <button class="btn-ghost" style="font-weight:600;color:var(--primary-ink);font-size:12.5px" data-act="settings">Change</button></div>
+    </div>
+  </aside>
+  <div class="right" id="rx-col"></div>
+  <aside class="vpanel" id="vpanel" aria-label="Voice Rx" hidden>
+    <div class="vp-h">
+      <span class="ic" data-icon="mic"></span><h2>Voice Rx</h2><span class="pill" id="eng-pill"><span class="dot"></span>On-device</span>
+      <span class="sp"></span>
+      <button class="icon-btn" aria-label="Voice Rx settings" title="Settings" data-act="settings"><span data-icon="gear"></span></button>
+      <button class="icon-btn" aria-label="Close Voice Rx" title="Close panel" data-act="close-panel"><span data-icon="x"></span></button>
+    </div>
+
+    <section class="vview" id="voice">
+      <div class="v-scroll">
+    <div class="cap">
+      <button class="mic-btn" id="mic-btn" aria-label="Start recording"><span data-icon="mic"></span></button>
+      <div class="cap-status" id="cap-status">Tap to start listening</div>
+      <div class="cap-hint" id="cap-hint">Speak naturally in Hindi, English or Hinglish. Say each medicine's name, dose, how often and for how long, e.g. “Dolo 650, din mein teen baar, paanch din”.</div>
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <div class="timer" id="timer">00:00</div>
+    </div>
+    <div class="msg" id="voice-msg" role="status"></div>
+    <div class="ts-box">
+      <label for="ts"><span>Transcript</span><span id="ts-mode">You can also type or paste a consult here</span></label>
+      <textarea id="ts" placeholder="Live transcript appears here as you speak…"></textarea>
+    </div>
+    <div class="samples">
+      <h4>No mic handy? Play a sample consult</h4>
+      <div class="sample-grid" id="sample-grid"></div>
+    </div>
+    <div class="proc" aria-live="polite">
+      <ol id="proc-steps"></ol>
+    </div>
+  
+      </div>
+      <div class="m-f">
+        <div class="left-act"><button class="btn btn-ghost btn-sm" id="upload-btn"><span data-icon="upload"></span>Upload audio</button><input type="file" id="upload" accept="audio/*" class="sr"></div>
+        <button class="btn btn-ghost btn-sm" data-act="clear-voice">Clear</button>
+        <button class="btn btn-primary" id="gen-btn"><span data-icon="sparkle"></span>Generate Rx</button>
+      </div>
+    </section>
+
+    <section class="vview" id="review" hidden>
+      <div class="dr-h">
+        <div class="dr-title"><button class="btn btn-ghost btn-sm" data-act="close-review" title="Discard and go back"><span data-icon="back"></span>Back</button><h3>Review before adding</h3></div>
+        <div class="dr-sum" id="dr-sum"></div>
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="rx">Suggested Rx</button><button role="tab" aria-selected="false" data-tab="ts">What was heard</button></div>
+      </div>
+      <div class="dr-b" id="review-body"></div>
+      <div class="dr-f">
+        <div class="hint" id="dr-hint"></div>
+        <div class="dr-btns"><button class="btn btn-ghost" data-act="close-review">Discard</button><button class="btn btn-primary" id="apply-btn">Add to Rx</button></div>
+      </div>
+    </section>
+
+    <section class="vview" id="settings" hidden>
+      <div class="v-scroll">
+        <div class="dr-title" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" data-act="close-settings"><span data-icon="back"></span>Back</button><h3>Settings</h3></div>
+        <div id="set-body">
+    <div class="eng">
+      <label><input type="radio" name="engine" value="browser"> <b>On-device (free)</b><p>Browser speech-to-text plus a built-in Hinglish Rx parser. No key needed. Best in Chrome or Edge.</p></label>
+      <label><input type="radio" name="engine" value="gemini"> <b>Gemini (free tier)</b><p>Sends the audio to Google Gemini, which transcribes and structures it. Better with natural, messy speech.</p></label>
+    </div>
+    <div class="fgroup"><span>Speech language (live transcript)</span>
+      <select id="set-lang"><option value="en-IN">English (India), best for Hinglish in Roman script</option><option value="hi-IN">Hindi (India)</option></select>
+    </div>
+    <div class="gem-only">
+      <div class="fgroup"><span>Gemini API key</span><input type="password" id="set-key" placeholder="Paste your free key" autocomplete="off">
+        <div class="fine">Get one free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The key is sent only to Google. Use a test key for demos, not production.</div></div>
+      <div class="fgroup"><span>Model</span><input type="text" id="set-model" list="dl-models">
+        <datalist id="dl-models"><option value="gemini-3.8-flash"><option value="gemini-3.6-flash"><option value="gemini-3.5-flash-lite"><option value="gemini-2.5-flash"></datalist>
+        <div class="fine">Any free-tier Flash model works. If one is retired, pick another.</div></div>
+      <label class="chk"><input type="checkbox" id="set-remember"> Remember key on this device</label>
+      <div style="margin-top:12px"><button class="btn btn-outline btn-sm" id="test-key">Test connection</button> <span class="fine" id="test-out"></span></div>
+    </div>
+  
+        </div>
+      </div>
+      <div class="m-f"><button class="btn btn-primary" data-act="close-settings">Done</button></div>
+    </section>
+  </aside>
+</main>
+
+<button class="fab" data-act="voice" aria-label="Start Voice Rx"><span class="ring" data-icon="mic"></span><span class="lbl">Voice Rx</span></button>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- Vitals -->
+<section class="modal" id="vitals" role="dialog" aria-modal="true" aria-labelledby="vit-title">
+  <div class="m-h"><h2 id="vit-title">Vitals &amp; Body Composition</h2><button class="icon-btn" aria-label="Close" data-act="close-vitals"><span data-icon="x"></span></button></div>
+  <div class="m-b"><div class="vit-grid" id="vit-grid"></div></div>
+  <div class="m-f"><button class="btn btn-ghost" data-act="close-vitals">Cancel</button><button class="btn btn-primary" id="vit-save">Save vitals</button></div>
+</section>
+
+<!-- Test log -->
+<section class="modal" id="testlog" role="dialog" aria-modal="true" aria-labelledby="log-title" style="width:min(960px,calc(100vw - 24px))">
+  <div class="m-h"><h2 id="log-title">Test log</h2><button class="icon-btn" aria-label="Close" data-act="close-log"><span data-icon="x"></span></button></div>
+  <div class="m-b">
+    <div class="fgroup" style="margin-top:0"><span>Tester name (saved with each new session)</span><input type="text" id="tester" placeholder="e.g. Dr. Mehta"></div>
+    <p class="fine" id="log-count" style="margin:14px 0 0"></p>
+    <div class="log-table" id="log-table"></div>
+    <p class="fine" style="margin-top:10px">Saved in this browser only. Download the CSV after each round of testing.</p>
+  </div>
+  <div class="m-f"><div class="left-act"><button class="btn btn-ghost btn-sm" data-act="clearlog">Clear log</button></div><button class="btn btn-outline" data-act="csv">Download CSV</button><button class="btn btn-primary" data-act="close-log">Done</button></div>
+</section>
+
+<!-- Rx preview -->
+<section class="modal" id="preview" role="dialog" aria-modal="true" aria-labelledby="pv-title" style="width:min(760px,calc(100vw - 24px))">
+  <div class="m-h"><h2 id="pv-title">Prescription preview</h2><button class="icon-btn" aria-label="Close" data-act="close-preview"><span data-icon="x"></span></button></div>
+  <div class="m-b"><div id="rx-print"></div></div>
+  <div class="m-f"><button class="btn btn-ghost" data-act="close-preview">Keep editing</button><button class="btn btn-outline" data-act="print">Print</button><button class="btn btn-primary" data-act="finish">End visit</button></div>
+</section>
+
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-a" hidden></button></div>
+
+<datalist id="dl-symptoms"></datalist><datalist id="dl-examinations"></datalist><datalist id="dl-diagnosis"></datalist>
+<datalist id="dl-medications"></datalist><datalist id="dl-advices"></datalist><datalist id="dl-investigations"></datalist>
+
+<script>
+/* ===== Voice Rx on-device parser: Hinglish/English consult text -> structured Rx draft ===== */
+const RX = (() => {
+  const B = '[\\p{L}\\p{M}\\p{N}]';
+  const wrap = src => new RegExp(`(?<!${B})(?:${src})(?!${B})`, 'iu');
+  const wrapG = src => new RegExp(`(?<!${B})(?:${src})(?!${B})`, 'giu');
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const NUM = { ek:1, one:1, a:1, an:1, do:2, two:2, teen:3, three:3, char:4, chaar:4, four:4, paanch:5, panch:5, five:5,
+    chhe:6, chhah:6, che:6, cheh:6, six:6, saat:7, sat:7, seven:7, aath:8, eight:8, nau:9, nine:9, das:10, ten:10,
+    gyarah:11, barah:12, baarah:12, pandrah:15, fifteen:15, bees:20, twenty:20, tees:30, thirty:30,
+    'एक':1, 'दो':2, 'तीन':3, 'चार':4, 'पांच':5, 'पाँच':5, 'छह':6, 'सात':7, 'आठ':8, 'दस':10 };
+  const toNum = w => { if (!w) return null; w = w.toLowerCase(); if (/^\d+$/.test(w)) return +w; return NUM[w] || null; };
+  const unitOf = u => { u = u.toLowerCase(); if (/^(d|दि)/.test(u)) return 'day'; if (/^(h|w|ह)/.test(u)) return 'week'; return 'month'; };
+  const fmtDur = (n, u) => `${n} ${u}${n > 1 ? 's' : ''}`;
+  const DUR_RE = /([\p{L}\d]+)\s*(din|dino|days?|hafte|hafta|hafton|weeks?|mahine|mahina|months?|दिन|हफ्ते|महीने)(?![\p{L}])/giu;
+
+  const DRUGS = [
+    { n:'Dolo 650', a:['dolo 650','dolo','डोलो'], s:'650 mg', g:'Paracetamol' },
+    { n:'Crocin 500', a:['crocin'], s:'500 mg', g:'Paracetamol' },
+    { n:'Calpol 500', a:['calpol'], s:'500 mg', g:'Paracetamol' },
+    { n:'Combiflam', a:['combiflam','combi flam'], g:'Ibuprofen + Paracetamol' },
+    { n:'Pan-D', a:['pan-d','pan d','pand','pan de'], g:'Pantoprazole + Domperidone' },
+    { n:'Pan 40', a:['pan 40','pan forty'], s:'40 mg', g:'Pantoprazole' },
+    { n:'Digene', a:['digene','dygene'], g:'Antacid', form:'syrup' },
+    { n:'Azithral 500', a:['azithral 500','azithral','azithromycin'], s:'500 mg', g:'Azithromycin' },
+    { n:'Augmentin 625', a:['augmentin 625','augmentin'], s:'625 mg', g:'Amoxicillin + Clavulanate' },
+    { n:'Montair LC', a:['montair lc','montair','montek lc'], g:'Montelukast + Levocetirizine' },
+    { n:'Allegra 120', a:['allegra 120','allegra'], s:'120 mg', g:'Fexofenadine' },
+    { n:'Cetzine', a:['cetzine','cetirizine','set zine'], s:'10 mg', g:'Cetirizine' },
+    { n:'Levocet', a:['levocet','levocetirizine'], s:'5 mg', g:'Levocetirizine' },
+    { n:'Ascoril LS', a:['ascoril ls','ascoril','askoril'], g:'Ambroxol + Levosalbutamol + Guaiphenesin', form:'syrup' },
+    { n:'Benadryl', a:['benadryl'], g:'Diphenhydramine', form:'syrup' },
+    { n:'Glycomet GP 1', a:['glycomet gp 1','glycomet gp1','glycomet gp one','glycomet gp'], g:'Metformin + Glimepiride' },
+    { n:'Glycomet 500', a:['glycomet 500','glycomet'], s:'500 mg', g:'Metformin' },
+    { n:'Telma 40', a:['telma 40','telma'], s:'40 mg', g:'Telmisartan' },
+    { n:'Telma H', a:['telma h'], g:'Telmisartan + Hydrochlorothiazide' },
+    { n:'Amlong 5', a:['amlong','amlodipine'], s:'5 mg', g:'Amlodipine' },
+    { n:'Ecosprin 75', a:['ecosprin 75','ecosprin'], s:'75 mg', g:'Aspirin' },
+    { n:'Shelcal 500', a:['shelcal 500','shelcal','shell cal'], s:'500 mg', g:'Calcium + Vitamin D3' },
+    { n:'Zerodol SP', a:['zerodol sp','zerodol','zero dol'], g:'Aceclofenac + Paracetamol + Serratiopeptidase' },
+    { n:'Thyronorm', a:['thyronorm','thyro norm'], u:'mcg', g:'Levothyroxine' },
+    { n:'Eltroxin', a:['eltroxin'], u:'mcg', g:'Levothyroxine', sa:'Eltocin' },
+    { n:'Eltocin', a:['eltocin'], g:'Erythromycin', sa:'Eltroxin' },
+    { n:'Medzol', a:['medzol'], g:'Sedative', sa:'Medpol' },
+    { n:'Medpol', a:['medpol'], g:'Paracetamol', sa:'Medzol' },
+    { n:'Ondem 4', a:['ondem','ondansetron'], s:'4 mg', g:'Ondansetron' },
+    { n:'Rantac 150', a:['rantac'], s:'150 mg', g:'Ranitidine' },
+    { n:'Metrogyl 400', a:['metrogyl'], s:'400 mg', g:'Metronidazole' },
+    { n:'Electral ORS', a:['electral','ors'], g:'Oral rehydration salts', form:'sachet' },
+    { n:'Sporlac', a:['sporlac'], g:'Probiotic' },
+    { n:'Becosules', a:['becosules','becosule'], g:'B-complex' },
+    { n:'Neurobion Forte', a:['neurobion forte','neurobion'], g:'B-complex' },
+    { n:'Limcee', a:['limcee'], s:'500 mg', g:'Vitamin C' },
+    { n:'Folvite', a:['folvite'], s:'5 mg', g:'Folic acid' },
+    { n:'Okacet', a:['okacet'], s:'10 mg', g:'Cetirizine' },
+  ];
+  const drugByName = n => DRUGS.find(d => d.n.toLowerCase() === String(n || '').toLowerCase());
+  const findDrug = name => {
+    const l = String(name || '').toLowerCase().trim(); if (!l) return null;
+    let best = null;
+    for (const d of DRUGS) for (const a of d.a) if (l === a || l.startsWith(a + ' ') || l.replace(/[\s-]/g,'') === a.replace(/[\s-]/g,'')) { if (!best || a.length > best.len) best = { d, len: a.length }; }
+    return best ? best.d : null;
+  };
+
+  const SYMPTOMS = [
+    ['Fever', 'bukhaar|bukhar|fever|taap|बुखार'],
+    ['Cough', 'khansi|khaansi|cough|खांसी|खाँसी'],
+    ['Running nose', 'zukaam|zukam|naak beh|naak bah|runny nose|running nose|cold hai|common cold'],
+    ['Headache', 'sar dard|sir dard|sar mein dard|sir mein dard|headache|सिर दर्द'],
+    ['Body ache', 'body pain|body ache|bodyache|badan dard|body mein (?:bahut )?dard'],
+    ['Sore throat', 'gale mein dard|gala dard|gala kharab hai|sore throat|throat pain|gale mein kharash|kharash'],
+    ['Acidity / heartburn', 'acidity|seene mein jalan|pet mein jalan|heartburn|khatte dakar'],
+    ['Abdominal pain', 'pet dard|pet mein dard|stomach pain|stomach ache|abdominal pain'],
+    ['Loose motions', 'loose motions?|patle dast|dast|diarrhoea|diarrhea'],
+    ['Vomiting', 'ulti|vomiting|vomit'],
+    ['Nausea', 'ji machal|jee machal|nausea|matli'],
+    ['Dizziness', 'chakkar|dizziness|dizzy|giddiness'],
+    ['Back pain', 'kamar dard|kamar mein dard|back pain|lower back'],
+    ['Sneezing', 'chheenkein|chheenk|cheenk|sneezing'],
+    ['Fatigue', 'thakaan|thakan|kamzori|weakness|fatigue|tired'],
+    ['Joint pain', 'jodon mein dard|joint pain|ghutne mein dard|knee pain'],
+    ['Burning sensation in feet', 'pairon mein jalan|pair mein jalan|burning feet'],
+    ['Weight gain', 'weight badh|wajan badh|vajan badh|weight gain'],
+    ['Breathlessness', 'saans phool|saans lene mein|breathless|shortness of breath'],
+    ['Burning micturition', 'peshab mein jalan|burning urine|burning micturition'],
+  ];
+  const EXAMS = [
+    ['Tongue examined', 'zabaan dikhao|zaban dikhao|jeebh dikhao|tongue'],
+    ['Throat congested', 'gala (?:thoda |bahut )?laal|throat (?:is )?congested|congested throat'],
+    ['Throat examined', 'gala dikhao|muh kholo|munh kholo|throat exam'],
+    ['Chest clear', 'chest (?:is )?clear|chest saaf|seena saaf'],
+    ['Chest auscultation', 'lambi saans|saans lo|deep breath|chest check'],
+    ['Abdominal tenderness', 'tenderness|dabane par dard|dabane pe dard'],
+    ['Abdomen examined', 'pet dabao|pet check|abdomen exam|let jao|lait jao'],
+  ];
+  const DIAGNOSES = [
+    ['Viral fever', 'viral fever|viral bukhaar|viral infection'],
+    ['URTI', 'urti|upper respiratory|gale ka infection|throat infection'],
+    ['Acute gastritis', 'acute gastritis|gastritis|acidity ki problem'],
+    ['Allergic rhinitis', 'allergic rhinitis|naak ki allergy|dust allergy'],
+    ['Hypertension', 'hypertension|high bp|bp ki bimari'],
+    ['Type 2 diabetes mellitus', 'diabetes|madhumeh|sugar ki bimari|t2dm'],
+    ['Hypothyroidism', 'hypothyroidism|hypothyroid|thyroid kam'],
+    ['Acute gastroenteritis', 'gastroenteritis|pet ka infection|food poisoning'],
+    ['Migraine', 'migraine'],
+    ['Lumbar strain', 'lumbar strain|muscle strain|back strain'],
+    ['Vitamin D deficiency', 'vitamin d (?:ki )?(?:deficiency|kami)'],
+    ['Pharyngitis', 'pharyngitis'],
+  ];
+  const INVESTIGATIONS = [
+    ['CBC', 'cbc|complete blood count|blood count|khoon ki jaanch'],
+    ['LFT', 'lft|liver function'],
+    ['KFT', 'kft|rft|kidney function'],
+    ['HbA1c', 'hba1c|hb a1c|teen mahine (?:wali|ki) sugar'],
+    ['FBS / PPBS', 'fbs|ppbs|fasting (?:aur|and) pp'],
+    ['TSH', 'tsh|thyroid (?:test|profile|ki jaanch)'],
+    ['Lipid profile', 'lipid profile|cholesterol (?:test|ki jaanch)'],
+    ['X-ray chest', 'x[- ]?ray chest|chest x[- ]?ray'],
+    ['ECG', 'ecg|ekg'],
+    ['Urine routine', 'urine (?:routine|test)|peshab ki jaanch'],
+    ['Dengue NS1', 'dengue|ns1'],
+    ['Widal test', 'widal|typhoid (?:test|ki jaanch)'],
+    ['Malaria parasite', 'malaria'],
+    ['USG abdomen', 'usg|ultrasound|sonography'],
+    ['Vitamin D', 'vitamin d (?:test|level)|vit d'],
+    ['Vitamin B12', 'b12'],
+  ];
+  const ADVICES = [
+    ['Drink plenty of fluids', 'paani zyada|pani zyada|zyada paani|zyada pani|plenty of fluids|fluids|liquids|paani piyo|pani piyo'],
+    ['Adequate rest', 'aaram karo|aaram karna|aram karo|take rest|rest'],
+    ['Avoid oily & spicy food', 'oily|tel wala|masaledar|spicy|bahar ka khana mat|junk food'],
+    ['Avoid cold food & drinks', 'thanda mat|thandi cheez|cold drinks?|ice ?cream'],
+    ['Warm saline gargles', 'gargles?|garare|gararey|namak paani se'],
+    ['Steam inhalation', 'steam|bhaap|bhap'],
+    ['Avoid sweets & sugar', 'meetha (?:bilkul )?band|meetha mat|meetha kam|avoid sweets|cheeni band'],
+    ['Low salt diet', 'namak kam|low salt|salt kam'],
+    ['Brisk walk 30 min daily', 'walk|walking|tehelna|tahalna|tehlo'],
+    ['Oral rehydration', 'nimbu paani|nariyal paani'],
+    ['Avoid lifting heavy weights', 'bhaari saaman|heavy weights?|vajan mat uthao'],
+    ['Hot fomentation', 'garam sikai|sikai|hot fomentation'],
+  ];
+
+  const FREQ = [
+    ['QID', '(?<![\\p{L}])(?:qid|qds)(?![\\p{L}])|four times|chaar baar|char baar|1-1-1-1'],
+    ['TDS', '(?<![\\p{L}])(?:tds|tid)(?![\\p{L}])|thrice|three times|teen baar|teen bar|1-1-1|तीन बार'],
+    ['BD', '(?<![\\p{L}])(?:bd|bid)(?![\\p{L}])|twice|two times|do baar|do bar|subah[\\s-]*(?:aur\\s*)?(?:shaam|sham)|morning and (?:night|evening)|1-0-1|दो बार'],
+    ['HS', '(?<![\\p{L}])hs(?![\\p{L}])|at night|bedtime|bed time|raat ko|raat mein|sone se pehle|0-0-1|रात को'],
+    ['SOS', '(?<![\\p{L}])(?:sos|prn)(?![\\p{L}])|when needed|if needed|as needed|zaroorat|jab (?:dard|bukhaar|bukhar)'],
+    ['OD', '(?<![\\p{L}])od(?![\\p{L}])|once (?:a day|daily)|ek baar|daily|(?<![\\p{L}])roz(?![\\p{L}])|subah|morning|1-0-0|din mein ek'],
+  ].map(([k, s]) => [k, new RegExp(s, 'iu')]);
+  const TIMING = [
+    ['Empty stomach', 'khaali pet|khali pet|empty stomach|खाली पेट'],
+    ['Before food', 'before (?:food|meals?|breakfast|lunch|dinner)|khane se pehle|khaane se pehle|nashte se pehle|naashte se pehle'],
+    ['After food', 'after (?:food|meals?|breakfast|lunch|dinner)|khana khane ke baad|khane ke baad|khaane ke baad|nashte ke baad|खाने के बाद'],
+    ['With food', 'with (?:food|meals?)|khane ke saath|khaane ke saath'],
+  ].map(([k, s]) => [k, new RegExp(s, 'iu')]);
+  const earliest = (rules, w) => {
+    let best = null;
+    rules.forEach(([k, re], i) => { const m = re.exec(w); if (m && (!best || m.index < best.idx)) best = { k, idx: m.index }; });
+    return best ? best.k : '';
+  };
+
+  const STOP = new Set(['dekho','theek','thoda','thodi','doctor','sahab','batao','khansi','bukhaar','bukhar','dawai','tablet','syrup','after','before',
+    'khaane','khane','paani','zyada','karna','karwa','karke','lena','aana','problem','report','sugar','pressure','follow','morning','night','raat','subah',
+    'shaam','chammach','paanch','haan','achha','namaste','control','diabetes','hypertension','thyroid','repeat','badha','rehti','raha','kabhi','pairon',
+    'bilkul','aadha','ghanta','dikhana','continue','fasting','weight','temperature','chest','clear','viral','fever','throat','tongue','examined','dosage']);
+
+  function lev(a, b) {
+    const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+  const sim = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length);
+
+  function evidence(t, s, e) {
+    const stop = /[.?!;\n]/;
+    let a = s, b = e, n = 0;
+    while (a > 0 && !stop.test(t[a - 1]) && n < 45) { a--; n++; }
+    n = 0;
+    while (b < t.length && !stop.test(t[b]) && n < 55) { b++; n++; }
+    let pre = t.slice(a, s), post = t.slice(e, b);
+    if (a > 0 && !stop.test(t[a - 1])) pre = '…' + pre.replace(/^\S*\s?/, '');
+    if (b < t.length && !stop.test(t[b])) post = post.replace(/\s?\S*$/, '') + '…';
+    return (pre + t.slice(s, e) + post).trim();
+  }
+
+  function cutSentences(w, n) {
+    let c = 0;
+    for (let i = 0; i < w.length; i++) if (/[.?!;]/.test(w[i]) && ++c >= n) return w.slice(0, i + 1);
+    return w;
+  }
+  function findDur(w) {
+    for (const m of w.matchAll(DUR_RE)) { const n = toNum(m[1]); if (n) return fmtDur(n, unitOf(m[2])); }
+    return '';
+  }
+  function symDuration(L, s, e) {
+    const off = Math.max(0, s - 35), win = L.slice(off, Math.min(L.length, e + 35));
+    const re = /([\p{L}\d]+)\s*(din|dino|days?|hafte|hafton|weeks?|mahine|months?)\s*(?:se|from)(?![\p{L}])|(?:since|for)\s*([\p{L}\d]+)\s*(days?|weeks?|months?)/giu;
+    for (const m of win.matchAll(re)) {
+      const n = toNum(m[1] || m[3]); if (!n) continue;
+      const ms = off + m.index, me = ms + m[0].length;
+      if (me > s && ms < e) continue;
+      const between = me <= s ? L.slice(me, s) : L.slice(e, ms);
+      if (/[.,?!;]|(?:^|\s)(?:aur|and|lekin|but)(?:\s|$)/.test(between)) continue;
+      return fmtDur(n, unitOf(m[2] || m[4]));
+    }
+    return '';
+  }
+
+  let seq = 0;
+  const mk = (t, text, s, e, extra = {}) => ({ id: 'd' + (++seq), text, evidence: evidence(t, s, e), span: [s, e], conf: 'high', note: '', include: true, ...extra });
+
+  function parse(raw) {
+    const t = String(raw || '').replace(/\s+/g, ' ').trim();
+    const L = t.toLowerCase();
+    const out = { transcript: t, vitals: [], symptoms: [], examinations: [], diagnosis: [], medications: [], advices: [], investigations: [], followup: null };
+
+    const dict = (list, key, post) => {
+      for (const [label, src] of list) {
+        const m = wrap(src).exec(L);
+        if (!m) continue;
+        const s = m.index, e = s + m[0].length;
+        out[key].push(mk(t, post ? post(label, s, e) : label, s, e));
+      }
+      out[key].sort((x, y) => x.span[0] - y.span[0]);
+    };
+    dict(SYMPTOMS, 'symptoms', (label, s, e) => { const d = symDuration(L, s, e); return d ? `${label} – ${d}` : label; });
+    dict(EXAMS, 'examinations');
+    dict(DIAGNOSES, 'diagnosis');
+    dict(INVESTIGATIONS, 'investigations', (label, s, e) => {
+      const w = L.slice(Math.max(0, s - 60), e + 60);
+      return /theek na ho|agar|if (?:fever |symptoms )?persist|persists|na utre|na jaye/.test(w) ? `${label} (if symptoms persist)` : label;
+    });
+    dict(ADVICES, 'advices');
+
+    // Vitals
+    const V = [
+      ['bp', 'BP', 'mmHg', /(?:bp|blood pressure)[^\d]{0,25}(\d{2,3})\s*(?:\/|by|over|upon|par)\s*(\d{2,3})/iu, m => `${m[1]}/${m[2]}`],
+      ['temp', 'Temperature', '°F', /(?:temp|temperature|tapman|bukhaar|bukhar|fever)[^\d]{0,12}(\d{2,3}(?:\.\d)?)/iu, m => (+m[1] >= 93 && +m[1] <= 107) ? m[1] : null],
+      ['pulse', 'Pulse', 'bpm', /(?:pulse|heart rate|nabz)[^\d]{0,12}(\d{2,3})/iu, m => m[1]],
+      ['spo2', 'SpO₂', '%', /(?:spo2|sp o2|oxygen|saturation)[^\d]{0,12}(\d{2,3})/iu, m => (+m[1] <= 100 ? m[1] : null)],
+      ['weight', 'Weight', 'kg', /(?:weight|wajan|vajan|vazan)[^\d]{0,12}(\d{2,3}(?:\.\d)?)/iu, m => m[1]],
+      ['sugar', 'Fasting sugar', 'mg/dL', /(?:fasting|fbs)[^\d]{0,15}(\d{2,3})/iu, m => m[1]],
+    ];
+    for (const [key, label, unit, re, fmt] of V) {
+      const m = re.exec(L); if (!m) continue;
+      const v = fmt(m); if (!v) continue;
+      out.vitals.push({ ...mk(t, `${label} ${v} ${unit}`, m.index, m.index + m[0].length), key, label, value: v, unit });
+    }
+
+    // Medicines: exact alias matches
+    const spans = [];
+    const aliases = DRUGS.flatMap(d => d.a.map(a => ({ a, d }))).sort((x, y) => y.a.length - x.a.length);
+    for (const { a, d } of aliases) {
+      const re = wrapG(esc(a).replace(/\\-|\s/g, '[\\s-]?'));
+      for (const m of L.matchAll(re)) {
+        const s = m.index, e = s + m[0].length;
+        if (spans.some(x => s < x.e && e > x.s)) continue;
+        spans.push({ s, e, d, conf: 'high', note: '' });
+      }
+    }
+    // Fuzzy matches (possible mishearing)
+    const single = aliases.filter(x => /^[a-z]{4,}$/.test(x.a));
+    for (const m of L.matchAll(/[\p{L}]{4,}/gu)) {
+      const s = m.index, e = s + m[0].length, w = m[0];
+      if (STOP.has(w) || spans.some(x => s < x.e && e > x.s)) continue;
+      let best = null;
+      for (const x of single) { const v = sim(w, x.a); if (v >= 0.8 && v < 1 && (!best || v > best.v)) best = { v, d: x.d }; }
+      if (best) spans.push({ s, e, d: best.d, conf: 'confirm', note: `Heard “${t.slice(s, e)}”. Is this ${best.d.n}?` });
+    }
+    spans.sort((x, y) => x.s - y.s);
+
+    const gm = /([\p{L}\d]+)\s*(din|days?|hafte|hafta|weeks?)\s*(?:ki|ka|ke|of)\s*(?:dawai|dawa|dawaiyan|medicines?|course|treatment)/iu.exec(L);
+    const globalDur = gm && toNum(gm[1]) ? fmtDur(toNum(gm[1]), unitOf(gm[2])) : '';
+
+    const byDrug = new Map();
+    spans.forEach((sp, i) => {
+      const end = i + 1 < spans.length ? spans[i + 1].s : L.length;
+      let w = L.slice(sp.e, Math.min(end, sp.e + 120));
+      w = /[.?!;]/.test(w) ? cutSentences(w, 2) : w.slice(0, 70);
+      const d = sp.d;
+      let strength = '';
+      const m1 = /^\s*(\d+(?:\.\d+)?)\s*(mg|ml|mcg|gm|iu)?(?![\p{L}\d])/iu.exec(w);
+      if (m1 && !/^\s*\d+\s*(din|days?|hafte|weeks?|mahine)/iu.test(w)) strength = `${m1[1]} ${m1[2] || d.u || 'mg'}`;
+      if (!strength) { const m2 = /(\d+(?:\.\d+)?)\s*(mg|ml|mcg|iu)(?![\p{L}])/iu.exec(w); if (m2) strength = `${m2[1]} ${m2[2]}`; }
+      if (!strength) { const m3 = /([\p{L}\d]+)\s*(?:chammach|chamach|spoons?|teaspoons?|tsp)/iu.exec(w); if (m3 && toNum(m3[1])) strength = `${toNum(m3[1]) * 5} ml`; }
+      if (!strength) strength = d.s || '';
+      let duration = findDur(w);
+      if (!duration && /continue|chalu rakh|jaari rakh/.test(w)) duration = 'Continue';
+      if (!duration) duration = globalDur;
+      const f = { strength, frequency: earliest(FREQ, w), timing: earliest(TIMING, w), duration };
+      if (byDrug.has(d.n)) {
+        const ex = byDrug.get(d.n);
+        for (const k of Object.keys(f)) if (!ex[k] && f[k]) ex[k] = f[k];
+        return;
+      }
+      const item = mk(t, d.n, sp.s, sp.e, { brand: d.n, generic: d.g, ...f, instructions: d.form === 'syrup' ? 'Syrup' : '', conf: sp.conf, note: sp.note });
+      if (d.sa) {
+        const o = drugByName(d.sa);
+        item.conf = 'confirm';
+        item.note = (item.note ? item.note + ' ' : '') + `Sounds like ${o.n} (${o.g}). Confirm the brand.`;
+      }
+      byDrug.set(d.n, item);
+      out.medications.push(item);
+    });
+    out.medications.forEach(m => { m.missing = ['strength', 'frequency', 'duration'].filter(k => !m[k]); });
+
+    // Follow-up
+    const F1 = /(?:follow[\s-]?up|review|revisit)\s*(?:after|in)?\s*([\p{L}\d]+)\s*(din|days?|hafte|hafta|weeks?|mahine|mahina|months?)/iu;
+    const F2 = /([\p{L}\d]+)\s*(din|days?|hafte|hafta|weeks?|mahine|mahina|months?)\s*(?:mein|me|ke baad|baad|after|later)[^.]{0,60}?(?:aana|aaiye|aao|dikhana|dikhao|milna|milo|follow|review|come)/giu;
+    let fm = F1.exec(L);
+    if (!(fm && toNum(fm[1]))) { fm = null; for (const m of L.matchAll(F2)) if (toNum(m[1])) { fm = m; break; } }
+    if (fm) out.followup = mk(t, fmtDur(toNum(fm[1]), unitOf(fm[2])), fm.index, fm.index + fm[0].length);
+    return out;
+  }
+
+  const lists = {
+    symptoms: SYMPTOMS.map(x => x[0]), examinations: EXAMS.map(x => x[0]), diagnosis: DIAGNOSES.map(x => x[0]),
+    investigations: INVESTIGATIONS.map(x => x[0]), advices: ADVICES.map(x => x[0]), medications: DRUGS.map(d => d.n),
+  };
+  return { parse, DRUGS, findDrug, drugByName, lists };
+})();
+
+
+const SAMPLES = [
+ {id:'silent', label:'Silent writing', sub:'Medicines written, not spoken. The key test', wide:true, text:"Haan ji, batao kya problem hai? Doctor sahab, teen din se bukhaar hai aur body mein bahut dard hai. Khansi bhi hai? Haan, thodi thodi, raat ko zyada. Temperature 101 hai. Zabaan dikhao. Gala thoda laal hai, chest clear hai. Viral fever lag raha hai. Theek hai, dawai likh di hai. Paani zyada piyo, aaram karo. Teen din mein theek na ho toh CBC karwa ke phir aana."},
+ {id:'throat', label:'Sore throat', sub:'Meds spoken, one duration missing', text:"Haan ji, batao kya problem hai? Doctor sahab, do din se gale mein dard hai aur halka bukhaar bhi hai. Khansi bhi hai? Haan, thodi khansi hai, aur naak beh rahi hai. Theek hai. Temperature 100 hai. Muh kholo. Gala thoda laal hai, chest clear hai. Throat infection lag raha hai. Azithral 500 din mein ek baar, khaane ke baad, teen din. Dolo 650 jab bukhaar ho tab lena. Cetzine raat ko ek, paanch din. Garam namak paani se garare karo, bhaap lo, aur thanda mat khana. Teen din mein theek na ho toh CBC karwa ke phir aana."},
+ {id:'fever', label:'Fever consult', sub:'Hinglish, doctor explains meds', text:"Haan ji, batao kya problem hai? Doctor sahab, teen din se bukhaar hai aur body mein bahut dard hai. Khansi bhi hai? Haan, thodi thodi, raat ko zyada. Temperature 101 hai, BP 118/76. Zabaan dikhao. Gala thoda laal hai, chest clear hai. Lagta hai viral fever hai. Dekho, ye Dolo 650 hai, din mein teen baar khaane ke baad. Ye Montair LC raat ko ek. Aur khansi ke liye Ascoril syrup, do chammach din mein teen baar. Paanch din ki dawai hai. Paani zyada piyo, aaram karo, thanda mat khana. Teen din mein theek na ho toh CBC karwa lena aur phir aana."},
+ {id:'dict', label:'Quick dictation', sub:'After patient leaves', text:"Rx. Dolo 650 TDS after food 5 days. Pan-D OD before breakfast 7 days. Cetzine 10 mg HS 5 days. Diagnosis acute gastritis with URTI. Investigations CBC and LFT. Advice avoid oily spicy food, warm saline gargles. Follow up after 1 week."},
+ {id:'dm', label:'Diabetes + BP', sub:'Chronic follow-up', text:"Namaste uncle, kaise ho? Sugar ki report laaye ho? Haan doctor sahab, fasting 168 aaya hai. Thoda chakkar aata hai kabhi kabhi aur pairon mein jalan. BP check karte hain... 146/92 hai, weight 82 kilo. Diabetes aur hypertension dono control mein nahi hain. Glycomet GP 1 subah nashte se pehle ek, continue karo. Telma 40 roz subah ek goli. Ecosprin 75 raat ko khaane ke baad. Meetha bilkul band, namak kam, roz aadha ghanta walk karo. HbA1c aur lipid profile karwa ke ek mahine baad dikhana."},
+ {id:'thy', label:'Thyroid', sub:'Sound-alike brand check', text:"TSH 7.8 aaya hai, thoda badha hua hai. Thakaan rehti hai aur weight badh raha hai. Hypothyroidism hai, dose badhate hain. Eltroxin 75 subah khaali pet, chaar hafte. Shelcal 500 raat ko khaane ke baad, ek mahina. Chhe hafte baad TSH repeat karwa ke aana."},
+];
+
+
+/* ===================== Voice Rx prototype app ===================== */
+const ICONS = {
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="m5 12 5 5 9-11"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  dots:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',
+  logout:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
+  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M8 11h2l1-2 2 4 1-2h2"/>',
+  clipboard:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/>',
+  symptom:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 15c1.5-1 4.5-1 6 0"/>',
+  exam:'<rect x="5" y="4" width="14" height="17" rx="2"/><circle cx="12" cy="13" r="3"/><path d="m14.5 15.5 2 2M9 4V3h6v1"/>',
+  dx:'<rect x="3" y="4" width="14" height="14" rx="2"/><path d="m6 11 2 2 4-4"/><circle cx="18" cy="17" r="3.5"/>',
+  med:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="m10 15 4-4M9.5 11.5a2.1 2.1 0 0 1 3-3l2 2a2.1 2.1 0 0 1-3 3z"/>',
+  adv:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  inv:'<path d="M9 3h6M10 3v6L5 19a1 1 0 0 0 .9 1.5h12.2A1 1 0 0 0 19 19l-5-10V3"/><path d="M7.5 14h9"/>',
+  cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+  notes:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+  sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  alert:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+  quote:'<path d="M3 12h4v6H3zM3 12c0-4 2-6 5-7M14 12h4v6h-4zM14 12c0-4 2-6 5-7"/>',
+};
+const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hydrateIcons = (root = document) => $$('[data-icon]', root).forEach(el => { el.innerHTML = icon(el.dataset.icon); el.removeAttribute('data-icon'); });
+
+const SECS = [
+  { k:'symptoms', t:'Symptoms', ph:'Search Symptoms', ic:'symptom', hl:'sym' },
+  { k:'examinations', t:'Examinations', ph:'Search Examinations', ic:'exam', hl:'exam' },
+  { k:'diagnosis', t:'Diagnosis', ph:'Search and add more Diagnosis', ic:'dx', hl:'dx' },
+  { k:'medications', t:'Medications', ph:'Search Medications', ic:'med', hl:'med' },
+  { k:'advices', t:'Advices', ph:'Search Advices', ic:'adv', hl:'adv' },
+  { k:'investigations', t:'Investigation', ph:'Search and add more Investigation', ic:'inv', hl:'inv' },
+];
+const LIST_KEYS = ['symptoms', 'examinations', 'diagnosis', 'advices', 'investigations'];
+const FREQS = [['', 'Select'], ['OD', 'OD (1/day)'], ['BD', 'BD (2/day)'], ['TDS', 'TDS (3/day)'], ['QID', 'QID (4/day)'], ['HS', 'HS (bedtime)'], ['SOS', 'SOS (if needed)']];
+const TIMINGS = ['', 'After food', 'Before food', 'Empty stomach', 'With food'];
+const VITALS = [['bp', 'BP', 'mmHg', '120/80'], ['temp', 'Temperature', '°F', '98.6'], ['pulse', 'Pulse', 'bpm', '72'], ['spo2', 'SpO₂', '%', '98'], ['weight', 'Weight', 'kg', '70'], ['sugar', 'Fasting sugar', 'mg/dL', '100']];
+
+/* Doctor's past prescriptions (sample data for the demo). In production this comes from the doctor's own Rx history. */
+const HISTORY = {
+  'Viral fever': { visits:48, meds:[
+    { brand:'Dolo 650', strength:'650 mg', frequency:'TDS', timing:'After food', duration:'5 days', n:44 },
+    { brand:'Montair LC', strength:'10/5 mg', frequency:'HS', timing:'', duration:'5 days', n:29 },
+    { brand:'Ascoril LS', strength:'10 ml', frequency:'TDS', timing:'', duration:'5 days', instructions:'Syrup', n:21 },
+    { brand:'Pan 40', strength:'40 mg', frequency:'OD', timing:'Before food', duration:'5 days', n:9 } ] },
+  'URTI': { visits:36, meds:[
+    { brand:'Cetzine', strength:'10 mg', frequency:'HS', timing:'', duration:'5 days', n:27 },
+    { brand:'Azithral 500', strength:'500 mg', frequency:'OD', timing:'After food', duration:'3 days', n:24 },
+    { brand:'Dolo 650', strength:'650 mg', frequency:'SOS', timing:'After food', duration:'3 days', n:22 } ] },
+  'Acute gastritis': { visits:31, meds:[
+    { brand:'Pan-D', strength:'40/30 mg', frequency:'OD', timing:'Before food', duration:'7 days', n:28 },
+    { brand:'Digene', strength:'10 ml', frequency:'TDS', timing:'After food', duration:'5 days', instructions:'Syrup', n:15 } ] },
+  'Allergic rhinitis': { visits:22, meds:[
+    { brand:'Allegra 120', strength:'120 mg', frequency:'OD', timing:'', duration:'10 days', n:18 },
+    { brand:'Montair LC', strength:'10/5 mg', frequency:'HS', timing:'', duration:'10 days', n:12 } ] },
+  'Type 2 diabetes mellitus': { visits:64, meds:[
+    { brand:'Glycomet GP 1', strength:'500/1 mg', frequency:'OD', timing:'Before food', duration:'Continue', n:41 },
+    { brand:'Glycomet 500', strength:'500 mg', frequency:'BD', timing:'After food', duration:'Continue', n:19 } ] },
+  'Hypertension': { visits:58, meds:[
+    { brand:'Telma 40', strength:'40 mg', frequency:'OD', timing:'', duration:'Continue', n:37 },
+    { brand:'Amlong 5', strength:'5 mg', frequency:'OD', timing:'', duration:'Continue', n:16 },
+    { brand:'Ecosprin 75', strength:'75 mg', frequency:'HS', timing:'After food', duration:'Continue', n:15 } ] },
+  'Hypothyroidism': { visits:27, meds:[
+    { brand:'Thyronorm', strength:'50 mcg', frequency:'OD', timing:'Empty stomach', duration:'Continue', n:20 } ] },
+  'Acute gastroenteritis': { visits:25, meds:[
+    { brand:'Electral ORS', strength:'1 sachet', frequency:'SOS', timing:'', duration:'3 days', instructions:'In 1 litre water, after each loose stool', n:22 },
+    { brand:'Sporlac', strength:'', frequency:'TDS', timing:'', duration:'3 days', n:16 },
+    { brand:'Ondem 4', strength:'4 mg', frequency:'SOS', timing:'', duration:'2 days', n:11 } ] },
+  'Lumbar strain': { visits:19, meds:[
+    { brand:'Zerodol SP', strength:'', frequency:'BD', timing:'After food', duration:'5 days', n:15 },
+    { brand:'Pan 40', strength:'40 mg', frequency:'OD', timing:'Before food', duration:'5 days', n:12 } ] },
+  'Vitamin D deficiency': { visits:14, meds:[
+    { brand:'Shelcal 500', strength:'500 mg', frequency:'OD', timing:'After food', duration:'1 month', n:12 } ] },
+};
+const MIN_SHARE = 0.25;
+function historyFor(text) {
+  const t = String(text || '').toLowerCase().trim(); if (t.length < 3) return null;
+  for (const k of Object.keys(HISTORY)) { const kl = k.toLowerCase(); if (t === kl || t.includes(kl) || kl.includes(t)) return k; }
+  return null;
+}
+function usualFor(brand, dxs = []) {
+  const b = String(brand || '').toLowerCase();
+  const pick = list => { let best = null; for (const h of list) for (const m of h.meds) if (m.brand.toLowerCase() === b && (!best || m.n > best.n)) best = m; return best; };
+  return pick(dxs.map(d => HISTORY[d]).filter(Boolean)) || pick(Object.values(HISTORY));
+}
+function usualMeds(dx, exclude) {
+  const h = HISTORY[dx]; if (!h) return [];
+  return h.meds.filter(m => m.n / h.visits >= MIN_SHARE && !exclude.has(m.brand.toLowerCase())).sort((x, y) => y.n - x.n);
+}
+const blankRx = () => ({ vitals:{}, symptoms:[], examinations:[], diagnosis:[], medications:[], advices:[], investigations:[], followup:{ text:'', source:null }, notes:'' });
+
+const S = {
+  rx: blankRx(), log: [], tester: '',
+  settings: { engine:'browser', lang:'en-IN', key:'', model:'gemini-3.8-flash', remember:false },
+  draft: null, undo: null, sessions: 0, savedSec: 0,
+};
+try { const s = JSON.parse(localStorage.getItem('voicerx-settings') || 'null'); if (s) Object.assign(S.settings, s); } catch (e) {}
+function saveSettings() {
+  try {
+    const keep = { ...S.settings }; if (!keep.remember) keep.key = '';
+    localStorage.setItem('voicerx-settings', JSON.stringify(keep));
+  } catch (e) {}
+}
+try { S.log = JSON.parse(localStorage.getItem('voicerx-log') || '[]'); S.tester = localStorage.getItem('voicerx-tester') || ''; } catch (e) {}
+function saveLog() { try { localStorage.setItem('voicerx-log', JSON.stringify(S.log)); localStorage.setItem('voicerx-tester', S.tester); } catch (e) {} }
+const useGemini = () => S.settings.engine === 'gemini' && S.settings.key.trim();
+
+/* ---------------- Toast ---------------- */
+let toastTimer;
+function toast(msg, action, fn, ms = 4200) {
+  const t = $('#toast'); $('#toast-t').textContent = msg;
+  const a = $('#toast-a');
+  if (action) { a.hidden = false; a.textContent = action; a.onclick = () => { fn(); t.classList.remove('show'); }; } else a.hidden = true;
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* ---------------- Build Rx page ---------------- */
+function buildPage() {
+  const col = $('#rx-col');
+  col.innerHTML = SECS.map(s => `
+    <section class="card" id="sec-${s.k}">
+      <header class="sec-h"><span class="ic">${icon(s.ic)}</span><h2>${s.t} <span class="count" id="count-${s.k}" hidden></span></h2><button class="icon-btn" aria-label="${s.t} options" data-act="soon">${icon('dots')}</button></header>
+      <div class="sec-b">
+        <label class="search">${icon('search')}<input data-sec="${s.k}" list="dl-${s.k}" placeholder="${s.ph}" aria-label="${s.ph}" autocomplete="off"><kbd>Enter</kbd></label>
+        ${s.k === 'medications' ? '<div id="usual-strip"></div><div class="med-wrap" id="med-wrap"></div>' : `<div class="chips" id="list-${s.k}"></div>`}
+      </div>
+    </section>`).join('') + `
+    <section class="card split">
+      <div>
+        <header class="sec-h"><span class="ic">${icon('cal')}</span><h2>Follow-up</h2><button class="icon-btn" aria-label="Follow-up options" data-act="soon">${icon('dots')}</button></header>
+        <div class="sec-b">
+          <div class="fu-input"><span class="mic-tag" id="fu-mic" hidden title="Filled by Voice Rx">${icon('mic')}</span><input id="fu" placeholder="e.g. 3 Days" aria-label="Follow-up">${icon('cal')}</div>
+          <div class="quick"><button data-fu="2 days">2 Days</button><button data-fu="2 weeks">2 Weeks</button><button data-fu="2 months">2 Months</button></div>
+        </div>
+      </div>
+      <div>
+        <header class="sec-h"><span class="ic">${icon('notes')}</span><h2>Additional Notes</h2><button class="icon-btn" aria-label="Notes options" data-act="soon">${icon('dots')}</button></header>
+        <div class="sec-b notes"><textarea id="notes" maxlength="150" placeholder="Enter any specific note here" aria-label="Additional notes"></textarea><span class="ct" id="notes-ct">0/150</span></div>
+      </div>
+    </section>
+    <section class="card"><button class="custom" data-act="soon">${icon('plus')} Add Custom Module</button></section>
+    <div class="mod-count">(0/15 modules added)</div>`;
+  for (const k of Object.keys(RX.lists)) $('#dl-' + k).innerHTML = RX.lists[k].map(v => `<option value="${esc(v)}">`).join('');
+}
+
+function chipHTML(k, it, fresh) {
+  return `<span class="chip ${it.source === 'voice' ? 'v' : ''} ${fresh ? 'flash' : ''}" data-sec="${k}" data-id="${it.id}">
+    ${it.source === 'voice' ? `<span class="mic-dot" title="Added by Voice Rx">${icon('mic')}</span>` : ''}
+    <span class="chip-t" title="Double-click to edit">${esc(it.text)}</span>
+    <button data-act="rm" aria-label="Remove ${esc(it.text)}">${icon('x')}</button></span>`;
+}
+function selectHTML(field, opts, val) {
+  return `<select data-mf="${field}" aria-label="${field}">${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o || 'Select']; return `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+}
+function renderRx(fresh = new Set()) {
+  for (const k of LIST_KEYS) {
+    $('#list-' + k).innerHTML = S.rx[k].map(it => chipHTML(k, it, fresh.has(it.id))).join('');
+    const c = $('#count-' + k); c.hidden = !S.rx[k].length; c.textContent = S.rx[k].length;
+  }
+  const meds = S.rx.medications, mc = $('#count-medications');
+  mc.hidden = !meds.length; mc.textContent = meds.length;
+  $('#med-wrap').innerHTML = meds.length ? `<table class="med"><thead><tr><th style="width:22%">Medicine</th><th style="width:11%">Strength</th><th style="width:16%">Frequency</th><th style="width:16%">Timing</th><th style="width:11%">Duration</th><th>Instructions</th><th style="width:44px"><span class="sr">Remove</span></th></tr></thead><tbody>${meds.map(m => `
+    <tr data-id="${m.id}" class="${m.source === 'voice' ? 'v' : m.source === 'history' ? 'h' : ''} ${fresh.has(m.id) ? 'flash' : ''}">
+      <td><div class="med-name">${m.source === 'voice' ? `<span class="mic-tag" title="Heard by Voice Rx">${icon('mic')}</span>` : m.source === 'history' ? `<span class="mic-tag h" title="Added from your usual prescriptions">${icon('history')}</span>` : ''}<input data-mf="brand" value="${esc(m.brand)}" aria-label="Medicine"></div>${m.generic ? `<div class="gen">${esc(m.generic)}</div>` : ''}</td>
+      <td><input data-mf="strength" value="${esc(m.strength)}" placeholder="—" aria-label="Strength"></td>
+      <td>${selectHTML('frequency', FREQS, m.frequency)}</td>
+      <td>${selectHTML('timing', TIMINGS, m.timing)}</td>
+      <td><input data-mf="duration" value="${esc(m.duration)}" placeholder="—" aria-label="Duration"></td>
+      <td><input data-mf="instructions" value="${esc(m.instructions)}" placeholder="—" aria-label="Instructions"></td>
+      <td><button class="icon-btn" data-act="rm-med" aria-label="Remove ${esc(m.brand)}">${icon('trash')}</button></td>
+    </tr>`).join('')}</tbody></table>` : '';
+  const have = new Set(meds.map(m => m.brand.toLowerCase()));
+  const dxs = [...new Set(S.rx.diagnosis.map(x => historyFor(x.text)).filter(Boolean))];
+  $('#usual-strip').innerHTML = dxs.map(dx => {
+    const ms = usualMeds(dx, have); if (!ms.length) return '';
+    ms.forEach(m => have.add(m.brand.toLowerCase()));
+    return `<div class="usual-row"><span class="usual-lbl">${icon('history')}Your usual for ${esc(dx)}</span>${ms.map(m => `<button class="usual-chip" data-act="usual-add" data-dx="${esc(dx)}" data-brand="${esc(m.brand)}" title="Prescribed in ${m.n} of ${HISTORY[dx].visits} visits">${icon('plus')}${esc(m.brand)} <span>${esc([m.frequency, m.duration].filter(Boolean).join(', '))}</span></button>`).join('')}${ms.length > 1 ? `<button class="usual-all" data-act="usual-all" data-dx="${esc(dx)}">Add all</button>` : ''}</div>`;
+  }).join('');
+  $('#fu').value = S.rx.followup.text;
+  $('#fu-mic').hidden = S.rx.followup.source !== 'voice';
+  $('#notes').value = S.rx.notes; $('#notes-ct').textContent = `${S.rx.notes.length}/150`;
+  const v = Object.entries(S.rx.vitals).filter(([, x]) => x.value);
+  $('#vitals-sub').textContent = v.map(([k, x]) => `${x.label} ${x.value}${x.unit === '%' || x.unit === '°F' ? x.unit : ' ' + x.unit}`).join(' · ');
+  if (fresh.size) setTimeout(() => $$('.flash').forEach(e => e.classList.remove('flash')), 2600);
+}
+
+function addManual(k, text) {
+  text = text.trim(); if (!text) return;
+  if (k === 'medications') {
+    const d = RX.findDrug(text);
+    S.rx.medications.push({ id:uid(), brand:d ? d.n : text, generic:d ? d.g : '', strength:d && d.s ? d.s : '', frequency:'', timing:'', duration:'', instructions:'', source:'manual' });
+  } else {
+    if (S.rx[k].some(x => x.text.toLowerCase() === text.toLowerCase())) { toast(`“${text}” is already added`); return; }
+    S.rx[k].push({ id:uid(), text, source:'manual' });
+  }
+  renderRx();
+}
+
+function addFromHistory(dx, brands) {
+  const fresh = new Set();
+  for (const b of brands) {
+    const m = HISTORY[dx].meds.find(x => x.brand === b); if (!m || S.rx.medications.some(x => x.brand.toLowerCase() === b.toLowerCase())) continue;
+    const dr = RX.findDrug(m.brand), id = uid();
+    S.rx.medications.push({ id, brand:m.brand, generic:dr ? dr.g : '', strength:m.strength || '', frequency:m.frequency || '', timing:m.timing || '', duration:m.duration || '', instructions:m.instructions || '', source:'history' });
+    fresh.add(id);
+  }
+  renderRx(fresh);
+}
+
+/* ---------------- Page events ---------------- */
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.key === 'Enter' && t.matches('input[data-sec]')) { e.preventDefault(); addManual(t.dataset.sec, t.value); t.value = ''; }
+  if (e.key === 'Escape') closeTop();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'rm') { const c = b.closest('.chip'); S.rx[c.dataset.sec] = S.rx[c.dataset.sec].filter(x => x.id !== c.dataset.id); renderRx(); }
+  else if (a === 'rm-med') { const id = b.closest('tr').dataset.id; S.rx.medications = S.rx.medications.filter(x => x.id !== id); renderRx(); }
+  else if (a === 'voice') openVoice();
+  else if (a === 'vtoggle') togglePanel();
+  else if (a === 'close-panel') hidePanel();
+  else if (a === 'clear-voice') { if (R.state === 'listening') stopListening(false); $('#ts').value = ''; voiceMsg(''); $('#timer').textContent = '00:00'; }
+  else if (a === 'close-review') closeReview();
+  else if (a === 'settings') { $('#menu').hidden = true; openSettings(); }
+  else if (a === 'close-settings') showView(prevView);
+  else if (a === 'vitals') openVitals();
+  else if (a === 'close-vitals') closeModal('#vitals');
+  else if (a === 'endvisit') openPreview();
+  else if (a === 'close-preview') closeModal('#preview');
+  else if (a === 'print') window.print();
+  else if (a === 'finish') {
+    closeModal('#preview');
+    const learned = learnFromVisit(), prev = S.rx; S.rx = blankRx(); renderRx();
+    toast(`Visit ended.${learned.length ? ` Your usual for ${learned.join(', ')} now includes this visit.` : ''} Ready for the next patient.`, 'Undo', () => { S.rx = prev; renderRx(); }, 7000);
+  }
+  else if (a === 'usual-add') addFromHistory(b.dataset.dx, [b.dataset.brand]);
+  else if (a === 'usual-all') addFromHistory(b.dataset.dx, usualMeds(b.dataset.dx, new Set(S.rx.medications.map(m => m.brand.toLowerCase()))).map(m => m.brand));
+  else if (a === 'menu') { e.stopPropagation(); $('#menu').hidden = !$('#menu').hidden; }
+  else if (a === 'newpatient') { $('#menu').hidden = true; const prev = S.rx; S.rx = blankRx(); renderRx(); toast('Rx cleared for the next patient', 'Undo', () => { S.rx = prev; renderRx(); }); }
+  else if (a === 'testlog') { $('#menu').hidden = true; openLog(); }
+  else if (a === 'close-log') closeModal('#testlog');
+  else if (a === 'csv') downloadCSV();
+  else if (a === 'clearlog') { if (confirm('Delete all test sessions from this browser?')) { S.log = []; saveLog(); renderLog(); } }
+  else if (a === 'soon') toast('Not part of this prototype');
+});
+document.addEventListener('click', e => { const m = $('#menu'); if (!m.hidden && !e.target.closest('.menu-wrap')) m.hidden = true; });
+function learnFromVisit() {
+  const dxs = [...new Set(S.rx.diagnosis.map(x => historyFor(x.text)).filter(Boolean))];
+  for (const dx of dxs) {
+    const h = HISTORY[dx]; h.visits++;
+    for (const m of S.rx.medications) {
+      const e = h.meds.find(x => x.brand.toLowerCase() === m.brand.toLowerCase());
+      if (e) e.n++; else h.meds.push({ brand:m.brand, strength:m.strength, frequency:m.frequency, timing:m.timing, duration:m.duration, instructions:m.instructions, n:1 });
+    }
+  }
+  return dxs;
+}
+document.addEventListener('dblclick', e => {
+  const t = e.target.closest('.chip-t'); if (!t) return;
+  const c = t.closest('.chip'), k = c.dataset.sec, it = S.rx[k].find(x => x.id === c.dataset.id);
+  const inp = document.createElement('input'); inp.className = 'chip-edit'; inp.value = it.text; inp.size = Math.max(6, it.text.length);
+  t.replaceWith(inp); inp.focus(); inp.select();
+  const done = () => { if (inp.value.trim()) it.text = inp.value.trim(); renderRx(); };
+  inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); if (ev.key === 'Escape') { inp.value = it.text; inp.blur(); } });
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('[data-mf]')) { const m = S.rx.medications.find(x => x.id === t.closest('tr').dataset.id); if (m) m[t.dataset.mf] = t.value; }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'notes') { S.rx.notes = t.value; $('#notes-ct').textContent = `${t.value.length}/150`; }
+  if (t.id === 'fu') { S.rx.followup = { text:t.value, source:'manual' }; $('#fu-mic').hidden = true; }
+});
+document.addEventListener('click', e => {
+  const q = e.target.closest('[data-fu]'); if (!q) return;
+  S.rx.followup = { text:q.dataset.fu, source:'manual' }; renderRx();
+});
+
+/* ---------------- Overlay helpers ---------------- */
+const stack = [];
+function openModal(sel) { $(sel).classList.add('open'); $('#scrim').classList.add('open'); if (!stack.includes(sel)) stack.push(sel); }
+function closeModal(sel) { $(sel).classList.remove('open'); const i = stack.indexOf(sel); if (i > -1) stack.splice(i, 1); if (!stack.length) $('#scrim').classList.remove('open'); }
+function closeTop() {
+  const top = stack[stack.length - 1]; if (!top) return;
+  closeModal(top);
+}
+$('#scrim').addEventListener('click', closeTop);
+
+/* ---------------- Settings ---------------- */
+function syncEngineUI() {
+  const g = S.settings.engine === 'gemini';
+  const label = g ? (S.settings.key ? 'Gemini (free tier)' : 'Gemini, key missing') : 'On-device (free)';
+  $('#eng-label').textContent = label;
+  $('#eng-pill').innerHTML = `<span class="dot" style="${g && !S.settings.key ? 'background:var(--amber)' : ''}"></span>${g ? 'Gemini' : 'On-device'}`;
+  $('#upload-btn').hidden = !g;
+}
+function openSettings() {
+  const b = $('#set-body');
+  $$('input[name=engine]', b).forEach(r => r.checked = r.value === S.settings.engine);
+  b.classList.toggle('gem', S.settings.engine === 'gemini');
+  $('#set-lang').value = S.settings.lang; $('#set-key').value = S.settings.key; $('#set-model').value = S.settings.model;
+  $('#set-remember').checked = S.settings.remember; $('#test-out').textContent = '';
+  showView('settings');
+}
+$('#set-body').addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'engine') { S.settings.engine = t.value; $('#set-body').classList.toggle('gem', t.value === 'gemini'); }
+  if (t.id === 'set-lang') S.settings.lang = t.value;
+  if (t.id === 'set-remember') S.settings.remember = t.checked;
+  saveSettings(); syncEngineUI();
+});
+$('#set-body').addEventListener('input', e => {
+  if (e.target.id === 'set-key') S.settings.key = e.target.value.trim();
+  if (e.target.id === 'set-model') S.settings.model = e.target.value.trim();
+  saveSettings(); syncEngineUI();
+});
+$('#test-key').addEventListener('click', async () => {
+  const o = $('#test-out'); o.textContent = 'Testing…';
+  if (!S.settings.key) { o.textContent = 'Paste a key first.'; return; }
+  try { const r = await geminiExtract({ text:'Dolo 650 TDS after food 5 days.' }); o.textContent = r.medications && r.medications.length ? `Connected. Gemini returned ${r.medications[0].brand}.` : 'Connected.'; }
+  catch (err) { o.textContent = 'Failed: ' + err.message; }
+});
+
+/* ---------------- Voice capture ---------------- */
+const R = { active:false };
+const BAR_N = 32;
+$('#bars').innerHTML = '<span></span>'.repeat(BAR_N);
+$('#sample-grid').innerHTML = SAMPLES.map(s => `<button class="sample ${s.wide ? 'wide' : ''}" data-sample="${s.id}"><b>${esc(s.label)}</b><span>${esc(s.sub)}</span></button>`).join('');
+const PROC = ['Transcribing speech', 'Extracting prescription fields', 'Running safety checks'];
+
+function setVState(st) {
+  const m = $('#voice');
+  m.classList.toggle('listening', st === 'listening');
+  m.classList.toggle('processing', st === 'processing');
+  const mic = $('#mic-btn');
+  mic.innerHTML = st === 'listening' ? icon('stop') : icon('mic');
+  mic.setAttribute('aria-label', st === 'listening' ? 'Stop and generate' : 'Start recording');
+  $('#cap-status').textContent = st === 'listening' ? 'Listening… tap to stop' : 'Tap to start listening';
+  $('#ts').readOnly = st === 'listening';
+  $('#gen-btn').innerHTML = st === 'listening' ? `${icon('stop')}Stop & generate` : `${icon('sparkle')}Generate Rx`;
+  $('#ts-mode').textContent = st === 'listening' ? 'Live' : 'You can also type or paste a consult here';
+  R.state = st;
+}
+function voiceMsg(text, kind = 'warn') { const m = $('#voice-msg'); m.className = 'msg' + (text ? ' show ' + kind : ''); m.textContent = text || ''; }
+let curView = 'voice', prevView = 'voice';
+function showView(v) {
+  if (v !== 'settings') prevView = v;
+  curView = v;
+  const p = $('#vpanel'); p.hidden = false;
+  $$('.vview', p).forEach(s => s.hidden = s.id !== v);
+  document.body.classList.add('panel-open'); $('#vr-toggle').classList.add('on');
+}
+function hidePanel() {
+  if (R.state === 'listening') stopListening(false);
+  $('#vpanel').hidden = true; document.body.classList.remove('panel-open'); $('#vr-toggle').classList.remove('on');
+}
+function togglePanel() { $('#vpanel').hidden ? openVoice() : hidePanel(); }
+function openVoice() {
+  if (curView === 'review' && S.draft && !S.draft.logged) { showView('review'); return; }
+  if (R.state !== 'listening' && R.state !== 'processing') {
+    voiceMsg(''); setVState('idle'); $('#timer').textContent = '00:00'; resetBars();
+    if (S.settings.engine === 'gemini' && !S.settings.key) voiceMsg('Gemini is selected but no API key is set. Add one in settings, or the on-device parser will be used.', 'info');
+  }
+  syncEngineUI(); showView('voice');
+}
+function resetBars() { $$('#bars span').forEach(s => s.style.height = '4px'); }
+function drawBars() {
+  const spans = $$('#bars span');
+  const loop = () => {
+    if (!R.active) return;
+    if (R.an) {
+      const d = new Uint8Array(R.an.frequencyBinCount); R.an.getByteFrequencyData(d);
+      spans.forEach((s, i) => { const v = d[Math.floor(i * d.length / BAR_N)] / 255; s.style.height = (4 + v * 30) + 'px'; });
+    } else spans.forEach(s => s.style.height = (4 + Math.random() * 24) + 'px');
+    R.raf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function tick() {
+  const s = Math.floor((Date.now() - R.t0) / 1000);
+  $('#timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  if (s >= 480) stopListening(true);
+}
+
+async function startListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const gem = useGemini();
+  voiceMsg('');
+  if (!SR && !gem) { voiceMsg('Live speech-to-text needs Chrome or Edge. Switch to Gemini in settings, type the consult below, or play a sample.'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { voiceMsg('This browser can\'t access the microphone here. Open the file directly in Chrome, or play a sample below.'); return; }
+  try { R.stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } }); }
+  catch (err) { voiceMsg('Microphone access is blocked. Allow the mic in your browser\'s address bar, then try again. You can also play a sample below.'); return; }
+  $('#ts').value = ''; R.final = '';
+  try { R.ac = new (window.AudioContext || window.webkitAudioContext)(); const src = R.ac.createMediaStreamSource(R.stream); R.an = R.ac.createAnalyser(); R.an.fftSize = 128; src.connect(R.an); } catch (e) { R.an = null; }
+  if (gem && window.MediaRecorder) {
+    R.chunks = []; R.mr = new MediaRecorder(R.stream);
+    R.mr.ondataavailable = e => { if (e.data.size) R.chunks.push(e.data); };
+    R.mr.start(1000);
+  }
+  if (SR) {
+    const rec = new SR(); rec.lang = S.settings.lang; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) R.final += r[0].transcript.trim().replace(/[.?!]?$/, '. ');
+        else interim += r[0].transcript;
+      }
+      const ta = $('#ts'); ta.value = (R.final + interim).trim(); ta.scrollTop = ta.scrollHeight;
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') voiceMsg(gem ? 'Live transcript is unavailable here, but audio is still being recorded for Gemini.' : 'Speech recognition was blocked. Allow the mic, or switch to Gemini in settings.');
+      if (e.error === 'network') voiceMsg('Browser speech-to-text needs an internet connection.');
+    };
+    rec.onend = () => { if (R.active) { try { rec.start(); } catch (e) {} } };
+    R.rec = rec; try { rec.start(); } catch (e) {}
+  }
+  R.active = true; R.t0 = Date.now(); R.timer = setInterval(tick, 250); R.source = 'Live mic';
+  setVState('listening'); drawBars();
+}
+async function stopListening(go) {
+  if (R.sim) { clearInterval(R.sim); R.sim = null; R.active = false; clearInterval(R.timer); cancelAnimationFrame(R.raf); resetBars(); if (go) { const txt = R.simText; R.simText = ''; $('#ts').value = txt; runPipeline({ text:txt, source:R.source }); } else setVState('idle'); return; }
+  R.active = false; clearInterval(R.timer); cancelAnimationFrame(R.raf); resetBars();
+  try { R.rec && R.rec.stop(); } catch (e) {}
+  let blob = null;
+  if (R.mr && R.mr.state !== 'inactive') blob = await new Promise(res => { R.mr.onstop = () => res(new Blob(R.chunks, { type:R.mr.mimeType || 'audio/webm' })); R.mr.stop(); });
+  if (R.stream) R.stream.getTracks().forEach(t => t.stop());
+  try { R.ac && R.ac.close(); } catch (e) {}
+  Object.assign(R, { rec:null, mr:null, stream:null, ac:null, an:null, chunks:[] });
+  if (!go) { setVState('idle'); return; }
+  setVState('idle');
+  await sleep(450);
+  runPipeline({ text:$('#ts').value.trim(), blob, source:R.source || 'Live mic' });
+}
+function playSample(id) {
+  const s = SAMPLES.find(x => x.id === id); if (!s || R.state === 'listening') return;
+  voiceMsg('Playing a sample consult as if it were spoken live.', 'info');
+  const words = s.text.split(' '); let i = 0;
+  $('#ts').value = ''; R.simText = s.text; R.source = 'Sample: ' + s.label; R.active = true; R.an = null; R.t0 = Date.now();
+  R.timer = setInterval(tick, 250); setVState('listening'); drawBars();
+  R.sim = setInterval(() => {
+    $('#ts').value += (i ? ' ' : '') + words[i++]; $('#ts').scrollTop = 1e6;
+    if (i >= words.length) { stopListening(true); }
+  }, 70);
+}
+$('#mic-btn').addEventListener('click', () => R.state === 'listening' ? stopListening(true) : startListening());
+$('#gen-btn').addEventListener('click', () => {
+  if (R.state === 'listening') return stopListening(true);
+  const txt = $('#ts').value.trim();
+  if (!txt) { voiceMsg('Start listening, type a consult, or play a sample first.'); return; }
+  runPipeline({ text:txt, source:'Typed or pasted' });
+});
+$('#sample-grid').addEventListener('click', e => { const b = e.target.closest('[data-sample]'); if (b) playSample(b.dataset.sample); });
+$('#upload-btn').addEventListener('click', () => $('#upload').click());
+$('#upload').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (!useGemini()) { voiceMsg('Audio upload needs the Gemini engine with a key. Open settings to add one.'); return; } runPipeline({ text:'', blob:f, source:'Uploaded audio' }); });
+
+/* ---------------- Pipeline ---------------- */
+function procStep(i) {
+  $('#proc-steps').innerHTML = PROC.map((p, j) => `<li class="${j < i ? 'done' : j === i ? 'active' : ''}"><span class="st">${j < i ? icon('check') : ''}</span>${p}</li>`).join('');
+}
+async function runPipeline({ text, blob, source }) {
+  if (!text && !blob) { voiceMsg('Nothing was heard. Check the mic and try again, or play a sample.'); setVState('idle'); return; }
+  setVState('processing'); procStep(0);
+  const t0 = performance.now(); let draft, engine;
+  try {
+    if (useGemini()) {
+      const res = await geminiExtract({ text, blob });
+      procStep(1); await sleep(200);
+      draft = fromGemini(res, text); engine = `Gemini · ${S.settings.model}`;
+    } else {
+      await sleep(450); procStep(1); await sleep(450);
+      draft = fromLocal(RX.parse(text)); engine = 'On-device parser';
+    }
+  } catch (err) {
+    console.error(err);
+    if (!text) { setVState('idle'); voiceMsg('Gemini couldn\'t process the audio: ' + err.message); return; }
+    toast('Gemini request failed (' + err.message.slice(0, 80) + '). Used the on-device parser instead.', null, null, 6500);
+    draft = fromLocal(RX.parse(text)); engine = 'On-device parser (Gemini fallback)';
+  }
+  procStep(2); safetyCheck(draft); fillFromUsual(draft); await sleep(450); procStep(3);
+  draft.meta = { engine, ms:Math.round(performance.now() - t0) }; draft.source = source || 'Unknown';
+  S.draft = draft; await sleep(200);
+  setVState('idle'); openReview();
+}
+function fromLocal(p) {
+  const d = { transcript:p.transcript, vitals:p.vitals, medications:p.medications, followup:p.followup };
+  for (const k of LIST_KEYS) d[k] = p[k];
+  return d;
+}
+
+/* ---------------- Gemini ---------------- */
+const GEM_PROMPT = `You are a clinical scribe for Indian OPD consultations in Hindi, English or Hinglish.
+Convert the consultation (audio or transcript) into a structured prescription draft that a doctor will review.
+
+Rules:
+1. Include ONLY information actually said in the consultation.
+2. Never add a medicine, test or advice that was not said, even if it would be medically sensible.
+3. If something is not mentioned, use null or an empty list.
+4. Write medicine brand names as they appear on Indian prescriptions (e.g. "Dolo 650", "Pan-D", "Montair LC").
+5. frequency must be one of OD, BD, TDS, QID, HS, SOS or null. timing must be one of "After food", "Before food", "Empty stomach", "With food" or null.
+6. "evidence" must be a short exact quote (3-12 words) from the transcript that supports the item.
+7. confidence is "low" when the word was unclear, could be a different sound-alike brand, or you had to guess.
+8. transcript: write what was said in Roman-script Hinglish, keeping English words and brand names in English.
+
+Return ONLY JSON in this shape:
+{"transcript":"","vitals":{"bp":null,"temp":null,"pulse":null,"spo2":null,"weight":null,"sugar":null},
+"symptoms":[{"text":"","evidence":"","confidence":"high"}],"examinations":[],"diagnosis":[],"advices":[],"investigations":[],
+"medications":[{"brand":"","strength":null,"frequency":null,"timing":null,"duration":null,"instructions":null,"evidence":"","confidence":"high"}],
+"follow_up":{"text":null,"evidence":""}}`;
+
+async function blobToB64(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); }); }
+function encodeWav(samples, sr) {
+  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, samples.length * 2, true);
+  for (let i = 0, o = 44; i < samples.length; i++, o += 2) { const s = Math.max(-1, Math.min(1, samples[i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return new Blob([v], { type:'audio/wav' });
+}
+async function toWav16k(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const audio = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
+  const off = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  return encodeWav((await off.startRendering()).getChannelData(0), 16000);
+}
+async function geminiExtract({ text, blob }) {
+  const parts = [];
+  if (blob) {
+    const wav = await toWav16k(blob);
+    parts.push({ inlineData:{ mimeType:'audio/wav', data:await blobToB64(wav) } });
+    parts.push({ text:'The consultation audio is attached.' + (text ? ' A rough live browser transcript (may contain errors): ' + text : '') });
+  } else parts.push({ text:'Consultation transcript:\n' + text });
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.settings.model)}:generateContent?key=${encodeURIComponent(S.settings.key)}`;
+  const r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({
+    systemInstruction:{ parts:[{ text:GEM_PROMPT }] }, contents:[{ role:'user', parts }],
+    generationConfig:{ temperature:0, responseMimeType:'application/json' } }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || `HTTP ${r.status}`);
+  const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+  if (!out) throw new Error('Empty response from Gemini');
+  return JSON.parse(out.replace(/```json|```/g, '').trim());
+}
+function fromGemini(res, browserText) {
+  const transcript = String(res.transcript || browserText || '').trim();
+  const T = transcript.toLowerCase();
+  const locate = ev => { const e = String(ev || '').toLowerCase().trim(); if (!e) return null; const i = T.indexOf(e); return i > -1 ? [i, i + e.length] : null; };
+  const base = (o, text) => {
+    const span = locate(o.evidence);
+    const it = { id:'g' + uid(), text, evidence:o.evidence || '', span, conf:o.confidence === 'low' ? 'confirm' : 'high', note:'', include:true };
+    if (o.confidence === 'low') it.note = 'The AI was unsure about this. Check it against what was said.';
+    if (!o.evidence || (transcript && !span)) { it.conf = 'confirm'; it.note = 'No matching speech found. This may be an AI addition.'; }
+    return it;
+  };
+  const d = { transcript, vitals:[], medications:[], followup:null };
+  for (const k of LIST_KEYS) d[k] = (res[k] || []).filter(o => o && (o.text || typeof o === 'string')).map(o => typeof o === 'string' ? base({ evidence:'' , confidence:'high' }, o) : base(o, o.text));
+  const v = res.vitals || {};
+  for (const [key, label, unit] of VITALS) if (v[key]) { const val = String(v[key]).replace(/\s*(mmhg|bpm|kg|mg\/dl|°f|f|%)\s*$/i, ''); d.vitals.push({ id:'g' + uid(), key, label, unit, value:val, text:`${label} ${val}`, evidence:'', span:null, conf:'high', include:true }); }
+  const FREQ_OK = new Set(['OD', 'BD', 'TDS', 'QID', 'HS', 'SOS']);
+  d.medications = (res.medications || []).filter(m => m && m.brand).map(m => {
+    const it = base(m, m.brand);
+    const dr = RX.findDrug(m.brand);
+    let freq = String(m.frequency || '').toUpperCase(), instr = m.instructions || '';
+    if (freq && !FREQ_OK.has(freq)) { instr = [m.frequency, instr].filter(Boolean).join('; '); freq = ''; }
+    let timing = m.timing || ''; if (timing && !TIMINGS.includes(timing)) { instr = [timing, instr].filter(Boolean).join('; '); timing = ''; }
+    Object.assign(it, { brand:dr ? dr.n : m.brand, generic:dr ? dr.g : '', strength:m.strength || '', frequency:freq, timing, duration:m.duration != null ? String(m.duration) : '', instructions:instr });
+    if (dr && dr.sa) { const o = RX.drugByName(dr.sa); it.conf = 'confirm'; it.note = (it.note ? it.note + ' ' : '') + `Sounds like ${o.n} (${o.g}). Confirm the brand.`; }
+    it.missing = ['strength', 'frequency', 'duration'].filter(k => !it[k]);
+    return it;
+  });
+  const fu = res.follow_up || res.followup;
+  if (fu && fu.text) d.followup = base(fu, fu.text);
+  return d;
+}
+
+/* ---------------- Safety + review ---------------- */
+function safetyCheck(d) {
+  for (const k of LIST_KEYS) for (const it of d[k]) {
+    if (S.rx[k].some(x => x.text.toLowerCase() === it.text.toLowerCase())) { it.dup = true; it.include = false; }
+  }
+  for (const m of d.medications) {
+    if (S.rx.medications.some(x => x.brand.toLowerCase() === m.brand.toLowerCase())) { m.dup = true; m.include = false; }
+  }
+}
+function fillFromUsual(d) {
+  d.usualFilled = 0;
+  const dxs = [...new Set([...d.diagnosis, ...S.rx.diagnosis].map(x => historyFor(x.text)).filter(Boolean))];
+  for (const m of d.medications) {
+    m.filled = {}; const u = usualFor(m.brand, dxs); if (!u) continue;
+    for (const f of ['strength', 'frequency', 'timing', 'duration']) if (!m[f] && u[f]) { m[f] = u[f]; m.filled[f] = true; d.usualFilled++; }
+    m.missing = ['strength', 'frequency', 'duration'].filter(f => !m[f]);
+  }
+}
+function computeSuggestions(d) {
+  const have = new Set([...d.medications, ...S.rx.medications].map(m => m.brand.toLowerCase()));
+  const dxs = [...new Set([...d.diagnosis.filter(x => x.include).map(x => historyFor(x.text)), ...S.rx.diagnosis.map(x => historyFor(x.text))].filter(Boolean))];
+  d.suggested = []; d.dxs = dxs; d.offered = d.offered || new Set();
+  for (const dx of dxs) for (const m of usualMeds(dx, have)) {
+    have.add(m.brand.toLowerCase()); d.offered.add(m.brand);
+    const dr = RX.findDrug(m.brand);
+    d.suggested.push({ sid:m.brand, brand:m.brand, generic:dr ? dr.g : '', strength:m.strength || '', frequency:m.frequency || '', timing:m.timing || '', duration:m.duration || '', instructions:m.instructions || '', dx, n:m.n, visits:HISTORY[dx].visits });
+  }
+}
+const allItems = d => [...d.vitals, ...LIST_KEYS.flatMap(k => d[k]), ...d.medications, ...(d.followup ? [d.followup] : [])];
+const unresolved = d => allItems(d).filter(i => i.include && i.conf === 'confirm' && !i.confirmed);
+
+function evHTML(it) {
+  const parts = [];
+  if (it.evidence) parts.push(`<span class="ev">${icon('quote')}<span>“${esc(it.evidence)}”</span></span>`);
+  if (it.note && !it.confirmed) parts.push(`<span class="note">${icon('alert')}<span>${esc(it.note)}</span></span>`);
+  if (it.source === 'history') parts.push(`<span class="htag">${icon('history')}Not heard. Added from your usual for ${esc(it.dx)}</span>`);
+  const filled = Object.keys(it.filled || {});
+  if (filled.length) parts.push(`<span class="htag">${icon('history')}Not heard: ${filled.map(f => `${f} (${esc(it[f])})`).join(', ')}. Filled from your usual, so check it.</span>`);
+  if (it.dup) parts.push('<span class="tag">Already in Rx, unticked</span>');
+  if (it.missing && it.missing.length) parts.push(`<span class="miss-note">Not said: ${it.missing.join(', ')}. Fill in if needed.</span>`);
+  return parts.length ? `<div class="ri-meta">${parts.join('')}</div>` : '';
+}
+function actHTML(it) {
+  const flag = it.conf === 'confirm' && !it.confirmed && it.include;
+  return `<div class="ri-act">${flag ? `<button class="btn-confirm" data-ra="confirm">${icon('check')}Confirm</button>` : it.confirmed ? `<span class="ok-tag">${icon('check')}Confirmed</span>` : ''}<button class="icon-btn" data-ra="del" aria-label="Remove">${icon('x')}</button></div>`;
+}
+function rowCls(it) { return `${it.conf === 'confirm' && !it.confirmed && it.include ? 'flag' : ''} ${it.include ? '' : 'off'}`; }
+function listRow(k, it) {
+  return `<div class="ri ${rowCls(it)}" data-k="${k}" data-id="${it.id}">
+    <label class="cb"><input type="checkbox" data-ra="toggle" ${it.include ? 'checked' : ''} aria-label="Include"></label>
+    <div class="ri-main"><input class="ri-text" data-rf="text" value="${esc(it.text)}" aria-label="Item text">${evHTML(it)}</div>${actHTML(it)}</div>`;
+}
+function medRow(m) {
+  const cls = f => (m.filled && m.filled[f]) ? 'usual' : (m[f] || f === 'instructions' || f === 'timing' ? '' : 'miss');
+  const sel = (f, opts) => `<select data-rf="${f}" class="${cls(f)}">${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o || 'Not said']; return `<option value="${esc(v)}" ${v === m[f] ? 'selected' : ''}>${esc(v ? l : 'Not said')}</option>`; }).join('')}</select>`;
+  const inp = (f, ph) => `<input data-rf="${f}" value="${esc(m[f])}" placeholder="${ph}" class="${cls(f)}">`;
+  return `<div class="ri ${rowCls(m)} ${m.source === 'history' ? 'hrow' : ''}" data-k="medications" data-id="${m.id}">
+    <label class="cb"><input type="checkbox" data-ra="toggle" ${m.include ? 'checked' : ''} aria-label="Include"></label>
+    <div class="ri-main">
+      <div class="brand-row"><input class="ri-text" data-rf="brand" value="${esc(m.brand)}" aria-label="Medicine">${m.generic ? `<span class="gen">${esc(m.generic)}</span>` : ''}</div>
+      <div class="rm-grid">
+        <label><span>Strength</span>${inp('strength', 'Not said')}</label>
+        <label><span>Frequency</span>${sel('frequency', FREQS)}</label>
+        <label><span>Timing</span>${sel('timing', TIMINGS)}</label>
+        <label><span>Duration</span>${inp('duration', 'Not said')}</label>
+        <label class="wide"><span>Instructions</span>${inp('instructions', 'Optional')}</label>
+      </div>${evHTML(m)}
+    </div>${actHTML(m)}</div>`;
+}
+function vitRow(v) {
+  return `<div class="ri ${rowCls(v)}" data-k="vitals" data-id="${v.id}">
+    <label class="cb"><input type="checkbox" data-ra="toggle" ${v.include ? 'checked' : ''} aria-label="Include"></label>
+    <div class="ri-main"><div class="vit-row"><span class="lbl">${esc(v.label)}</span><input data-rf="value" value="${esc(v.value)}" aria-label="${esc(v.label)}"><span class="u">${esc(v.unit)}</span></div>${evHTML(v)}</div>${actHTML(v)}</div>`;
+}
+let reviewTab = 'rx';
+function renderReview() {
+  const d = S.draft, body = $('#review-body');
+  computeSuggestions(d);
+  if (reviewTab === 'ts') {
+    const spans = [];
+    const push = (it, cls) => { if (it.span && it.include !== false) spans.push({ s:it.span[0], e:it.span[1], cls }); };
+    d.vitals.forEach(v => push(v, 'vit')); SECS.forEach(s => (d[s.k] || []).forEach(it => push(it, s.hl))); if (d.followup) push(d.followup, 'fu');
+    spans.sort((a, b) => a.s - b.s);
+    let html = '', pos = 0;
+    for (const sp of spans) { if (sp.s < pos) continue; html += esc(d.transcript.slice(pos, sp.s)) + `<mark class="hl-${sp.cls}">${esc(d.transcript.slice(sp.s, sp.e))}</mark>`; pos = sp.e; }
+    html += esc(d.transcript.slice(pos));
+    body.innerHTML = `<div class="legend"><span class="hl-sym">Symptoms</span><span class="hl-exam">Examinations</span><span class="hl-dx">Diagnosis</span><span class="hl-med">Medicines</span><span class="hl-adv">Advice</span><span class="hl-inv">Investigations</span><span class="hl-fu">Follow-up</span><span class="hl-vit">Vitals</span></div>
+      <div class="ts-view">${html || '<span style="color:var(--faint)">No transcript available.</span>'}</div>
+      <div class="ts-meta">Processed by ${esc(d.meta.engine)} in ${(d.meta.ms / 1000).toFixed(1)}s. Highlighted words are what each suggestion is based on.</div>`;
+  } else {
+    const total = allItems(d).length;
+    if (!total && !d.suggested.length) { body.innerHTML = `<div class="empty-state"><p><b>No prescription details found.</b></p><p>Try saying medicine names with dose and frequency, for example “Dolo 650, din mein teen baar, paanch din”. Check “What was heard” to see the transcript.</p><button class="btn btn-outline" data-ra="retry">${icon('mic')}Record again</button></div>`; }
+    else {
+      const group = (title, k, rows, n) => `<div class="rg"><div class="rg-h"><h3>${title}</h3><span class="n">${n}</span>${k ? `<button class="btn btn-ghost btn-sm" data-ra="add" data-k="${k}">${icon('plus')}Add</button>` : ''}</div>${rows || '<div class="rg-empty">Nothing mentioned</div>'}</div>`;
+      let html = '';
+      if (d.vitals.length) html += group('Vitals', null, d.vitals.map(vitRow).join(''), d.vitals.length);
+      for (const s of SECS) {
+        const arr = d[s.k] || [];
+        if (s.k !== 'medications') { html += group(s.t, s.k, arr.map(it => listRow(s.k, it)).join(''), arr.length || ''); continue; }
+        const heard = arr.filter(m => m.source !== 'history').length;
+        let inner = '';
+        if (!heard && !S.rx.medications.length) inner += `<div class="gap">${icon('alert')}<div><b>No medicines were mentioned in this consult.</b> ${d.suggested.length ? `Your usual for ${esc(d.dxs.join(', '))} is below. Add what you prescribed, or type them with + Add.` : d.dxs.length ? 'Add them with + Add.' : 'Add them with + Add, or add a diagnosis to see the medicines you usually prescribe for it.'}</div></div>`;
+        inner += arr.map(medRow).join('');
+        if (d.suggested.length) inner += `<div class="hist"><div class="hist-h">${icon('history')}<span>Your usual for ${esc(d.dxs.join(', '))}</span><span class="hist-sub">Not heard in this consult. Tap to add.</span>${d.suggested.length > 1 ? '<button class="btn btn-ghost btn-sm" data-ra="hadd-all">Add all</button>' : ''}</div>${d.suggested.map(g => `
+          <div class="sug" data-sid="${esc(g.sid)}"><div class="sug-main"><b>${esc(g.brand)}</b> <span class="gen">${esc(g.generic)}</span>
+            <div class="sug-pat">${esc([g.strength, g.frequency, g.timing, g.duration].filter(Boolean).join(', '))}</div>
+            <div class="sug-why">You prescribed this in ${g.n} of ${g.visits} ${esc(g.dx)} visits</div></div>
+            <button class="btn btn-outline btn-sm hadd" data-ra="hadd">${icon('plus')}Add</button></div>`).join('')}</div>`;
+        html += `<div class="rg"><div class="rg-h"><h3>Medications</h3><span class="n">${arr.length || ''}</span><button class="btn btn-ghost btn-sm" data-ra="add" data-k="medications">${icon('plus')}Add</button></div>${inner || '<div class="rg-empty">Nothing mentioned</div>'}</div>`;
+      }
+      html += group('Follow-up', d.followup ? null : 'followup', d.followup ? listRow('followup', d.followup) : '', '');
+      body.innerHTML = html;
+    }
+  }
+  updateReviewChrome();
+}
+function updateReviewChrome() {
+  const d = S.draft, inc = allItems(d).filter(i => i.include).length, un = unresolved(d).length, flagged = allItems(d).filter(i => i.conf === 'confirm').length;
+  const fromHist = d.medications.filter(m => m.source === 'history').length;
+  $('#dr-sum').innerHTML = `<span>${allItems(d).length - fromHist} heard by ${esc(d.meta.engine)}</span>${fromHist ? `<span style="color:var(--hist);font-weight:600">${fromHist} added from your usual</span>` : ''}${d.suggested.length ? `<span style="color:var(--hist)">${d.suggested.length} more in your usual</span>` : ''}${flagged ? `<span class="flagc">${flagged} need${flagged === 1 ? 's' : ''} your confirmation</span>` : ''}`;
+  const btn = $('#apply-btn'), hint = $('#dr-hint');
+  btn.disabled = !inc || un > 0;
+  btn.textContent = inc ? `Add ${inc} item${inc === 1 ? '' : 's'} to Rx` : 'Add to Rx';
+  hint.className = 'hint' + (un ? '' : ' ok');
+  hint.innerHTML = un ? `${icon('alert')}Confirm or untick ${un} flagged item${un === 1 ? '' : 's'} to continue` : 'Every line is editable. Untick anything you don\'t want.';
+  $$('[data-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === reviewTab));
+}
+function findDraftItem(k, id) {
+  const d = S.draft;
+  if (k === 'followup') return d.followup;
+  return (d[k] || []).find(x => x.id === id);
+}
+$('#review-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-ra]'); if (!b || b.dataset.ra === 'toggle') return;
+  const a = b.dataset.ra;
+  if (a === 'retry') { closeReview(); openVoice(); return; }
+  if (a === 'add') {
+    const k = b.dataset.k;
+    const blank = { id:'n' + uid(), text:'', evidence:'', span:null, conf:'high', include:true };
+    if (k === 'followup') S.draft.followup = blank;
+    else if (k === 'medications') S.draft.medications.push({ ...blank, brand:'', strength:'', frequency:'', timing:'', duration:'', instructions:'', missing:[] });
+    else S.draft[k].push(blank);
+    renderReview();
+    const rows = $$(`[data-k="${k}"] .ri-text`); rows.length && rows[rows.length - 1].focus();
+    return;
+  }
+  if (a === 'hadd' || a === 'hadd-all') {
+    const list = a === 'hadd' ? S.draft.suggested.filter(g => g.sid === b.closest('.sug').dataset.sid) : S.draft.suggested;
+    for (const g of list) S.draft.medications.push({ id:'h' + uid(), text:g.brand, brand:g.brand, generic:g.generic, strength:g.strength, frequency:g.frequency, timing:g.timing, duration:g.duration, instructions:g.instructions, source:'history', dx:g.dx, evidence:'', span:null, conf:'high', include:true, missing:[] });
+    renderReview(); return;
+  }
+  const row = b.closest('.ri'), k = row.dataset.k, it = findDraftItem(k, row.dataset.id);
+  if (a === 'confirm') { it.confirmed = true; }
+  if (a === 'del') { if (k === 'followup') S.draft.followup = null; else S.draft[k] = S.draft[k].filter(x => x.id !== it.id); }
+  renderReview();
+});
+$('#review-body').addEventListener('change', e => {
+  const t = e.target, row = t.closest('.ri'); if (!row) return;
+  const it = findDraftItem(row.dataset.k, row.dataset.id); if (!it) return;
+  if (t.dataset.ra === 'toggle') { it.include = t.checked; renderReview(); return; }
+  if (t.dataset.rf) {
+    it[t.dataset.rf] = t.value;
+    if (it.filled && it.filled[t.dataset.rf]) { delete it.filled[t.dataset.rf]; renderReview(); return; }
+    if (t.dataset.rf === 'brand') { const dr = RX.findDrug(t.value); it.generic = dr ? dr.g : ''; }
+    if (it.missing) it.missing = ['strength', 'frequency', 'duration'].filter(f => !it[f]);
+    if (t.tagName === 'SELECT' || t.dataset.rf === 'brand') renderReview();
+  }
+});
+$('#review-body').addEventListener('input', e => {
+  const t = e.target, row = t.closest('.ri'); if (!row || !t.dataset.rf) return;
+  const it = findDraftItem(row.dataset.k, row.dataset.id); if (it) { it[t.dataset.rf] = t.value; if (t.dataset.rf !== 'text' && t.dataset.rf !== 'brand' && t.dataset.rf !== 'value') t.classList.toggle('miss', !t.value && t.dataset.rf !== 'instructions'); }
+});
+$$('[data-tab]').forEach(t => t.addEventListener('click', () => { reviewTab = t.dataset.tab; renderReview(); }));
+const sig = i => JSON.stringify([i.text, i.brand, i.strength, i.frequency, i.timing, i.duration, i.value, i.instructions]);
+function openReview() { const d = S.draft; d.openedAt = Date.now(); d.orig = {}; allItems(d).forEach(i => d.orig[i.id] = sig(i)); reviewTab = 'rx'; renderReview(); showView('review'); $('#review-body').scrollTop = 0; }
+function logSession(outcome) {
+  const d = S.draft; if (!d || d.logged) return; d.logged = true;
+  const items = allItems(d), orig = items.filter(i => d.orig[i.id]);
+  S.log.push({
+    time:new Date().toLocaleString('en-IN'), tester:S.tester, input:d.source, engine:d.meta.engine, outcome,
+    heard_items:orig.length, heard_meds:d.medications.filter(m => d.orig[m.id] && m.source !== 'history').length,
+    usual_offered:d.offered ? d.offered.size : 0, usual_added:d.medications.filter(m => m.source === 'history').length,
+    fields_filled_from_usual:d.usualFilled || 0, flagged:items.filter(i => i.conf === 'confirm').length,
+    edited:orig.filter(i => d.orig[i.id] !== sig(i)).length, unticked_or_removed:orig.filter(i => !i.include).length + (Object.keys(d.orig).length - orig.length),
+    typed_by_doctor:items.filter(i => !d.orig[i.id] && i.source !== 'history').length,
+    added_to_rx:outcome === 'Added' ? items.filter(i => i.include).length : 0, review_seconds:Math.round((Date.now() - d.openedAt) / 1000),
+  });
+  saveLog();
+}
+function closeReview() { logSession('Discarded'); $('#ts').value = ''; voiceMsg(''); $('#timer').textContent = '00:00'; showView('voice'); }
+
+$('#apply-btn').addEventListener('click', () => {
+  const d = S.draft; if (unresolved(d).length) return;
+  S.undo = JSON.parse(JSON.stringify(S.rx));
+  const fresh = new Set(); let n = 0, sec = 0;
+  for (const k of LIST_KEYS) for (const it of d[k]) {
+    if (!it.include || !it.text.trim() || S.rx[k].some(x => x.text.toLowerCase() === it.text.trim().toLowerCase())) continue;
+    const id = uid(); S.rx[k].push({ id, text:it.text.trim(), source:'voice' }); fresh.add(id); n++; sec += 7;
+  }
+  for (const m of d.medications) {
+    if (!m.include || !m.brand.trim()) continue;
+    const id = uid(); S.rx.medications.push({ id, brand:m.brand.trim(), generic:m.generic || '', strength:m.strength, frequency:m.frequency, timing:m.timing, duration:m.duration, instructions:m.instructions, source:m.source === 'history' ? 'history' : 'voice' });
+    fresh.add(id); n++; sec += 28;
+  }
+  for (const v of d.vitals) if (v.include && v.value) { S.rx.vitals[v.key] = { label:v.label, value:v.value, unit:v.unit, source:'voice' }; n++; sec += 5; }
+  if (d.followup && d.followup.include && d.followup.text.trim()) { S.rx.followup = { text:d.followup.text.trim(), source:'voice' }; n++; sec += 5; }
+  S.sessions++; S.savedSec += sec;
+  logSession('Added'); closeReview(); renderRx(fresh);
+  const vs = $('#vr-saved'); vs.hidden = false; vs.innerHTML = `This visit: <b>${S.sessions} Voice Rx session${S.sessions > 1 ? 's' : ''}</b>, about <b>${fmtSec(S.savedSec)}</b> of typing saved`;
+  toast(`Added ${n} item${n === 1 ? '' : 's'} to the Rx, about ${fmtSec(sec)} of typing saved`, 'Undo', () => { S.rx = S.undo; S.undo = null; renderRx(); toast('Voice Rx changes undone'); }, 7000);
+  const first = $('.flash'); if (first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+});
+const fmtSec = s => s >= 60 ? `${Math.floor(s / 60)} min ${s % 60 ? (s % 60) + ' s' : ''}`.trim() : `${s} s`;
+
+/* ---------------- Vitals modal ---------------- */
+function openVitals() {
+  $('#vit-grid').innerHTML = VITALS.map(([k, l, u, ph]) => `<label>${esc(l)} (${esc(u)})<input data-vk="${k}" value="${esc(S.rx.vitals[k] ? S.rx.vitals[k].value : '')}" placeholder="${ph}"></label>`).join('');
+  openModal('#vitals');
+}
+$('#vit-save').addEventListener('click', () => {
+  $$('#vit-grid input').forEach(i => {
+    const [k, l, u] = VITALS.find(v => v[0] === i.dataset.vk);
+    if (i.value.trim()) { const prev = S.rx.vitals[k]; S.rx.vitals[k] = { label:l, value:i.value.trim(), unit:u, source:prev && prev.value === i.value.trim() ? prev.source : 'manual' }; } else delete S.rx.vitals[k];
+  });
+  closeModal('#vitals'); renderRx(); toast('Vitals saved');
+});
+
+/* ---------------- Rx preview ---------------- */
+function openPreview() {
+  const r = S.rx, today = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  const list = (t, arr) => arr.length ? `<h4>${t}</h4><p>${arr.map(x => esc(x.text)).join(', ')}</p>` : '';
+  const vit = Object.values(r.vitals).filter(v => v.value);
+  const fl = Object.fromEntries(FREQS);
+  $('#rx-print').innerHTML = `<div class="rx-doc">
+    <div class="hd"><div><b>Dr. Demo Physician</b><br><span style="color:var(--muted)">MBBS, MD · Demo Clinic</span></div><div style="text-align:right">${today}<br><b>raj</b>, M, 22y</div></div>
+    ${vit.length ? `<h4>Vitals</h4><p>${vit.map(v => `${esc(v.label)}: ${esc(v.value)} ${esc(v.unit)}`).join(' · ')}</p>` : ''}
+    ${list('Symptoms', r.symptoms)}${list('Examination', r.examinations)}${list('Diagnosis', r.diagnosis)}
+    <h4><span class="rx-sym">℞</span></h4>
+    ${r.medications.length ? `<table><thead><tr><th>#</th><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Timing</th><th>Duration</th></tr></thead><tbody>${r.medications.map((m, i) => `<tr><td>${i + 1}</td><td><b>${esc(m.brand)}</b>${m.instructions ? `<br><span style="color:var(--muted)">${esc(m.instructions)}</span>` : ''}</td><td>${esc(m.strength || '—')}</td><td>${esc(m.frequency ? fl[m.frequency] : '—')}</td><td>${esc(m.timing || '—')}</td><td>${esc(m.duration || '—')}</td></tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted)">No medicines added.</p>'}
+    ${list('Advice', r.advices)}${list('Investigations', r.investigations)}
+    ${r.followup.text ? `<h4>Follow-up</h4><p>After ${esc(r.followup.text)}</p>` : ''}
+    ${r.notes ? `<h4>Notes</h4><p>${esc(r.notes)}</p>` : ''}
+    <p class="disclaim">Prototype for demonstration only. Not for clinical use. Drug names and compositions shown are illustrative.</p></div>`;
+  openModal('#preview');
+}
+
+/* ---------------- Test log ---------------- */
+const LOG_COLS = [['time','Time'],['tester','Tester'],['input','Input'],['outcome','Outcome'],['heard_items','Heard items'],['heard_meds','Meds heard'],['usual_offered','Usual offered'],['usual_added','Usual added'],['fields_filled_from_usual','Fields filled from usual'],['flagged','Flagged'],['edited','Edited'],['unticked_or_removed','Unticked/removed'],['typed_by_doctor','Typed by doctor'],['added_to_rx','Added to Rx'],['review_seconds','Review time (s)'],['engine','Engine']];
+function renderLog() {
+  $('#log-count').textContent = S.log.length ? `${S.log.length} session${S.log.length === 1 ? '' : 's'} recorded` : 'No sessions yet. Run Voice Rx and they will appear here.';
+  $('#log-table').innerHTML = S.log.length ? `<table><thead><tr>${LOG_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${S.log.slice().reverse().map(r => `<tr>${LOG_COLS.map(c => `<td>${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+}
+function openLog() { $('#tester').value = S.tester; renderLog(); openModal('#testlog'); }
+$('#tester').addEventListener('input', e => { S.tester = e.target.value.trim(); saveLog(); });
+function downloadCSV() {
+  if (!S.log.length) { toast('No sessions to download yet'); return; }
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [LOG_COLS.map(c => q(c[1])).join(','), ...S.log.map(r => LOG_COLS.map(c => q(r[c[0]])).join(','))].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
+  const link = Object.assign(document.createElement('a'), { href:url, download:`voice-rx-test-log-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------------- Init ---------------- */
+hydrateIcons();
+buildPage();
+renderRx();
+syncEngineUI();
+setVState('idle');
+
+</script>
+</body>
+</html>
