@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Digital Rx · Voice Rx prototype</title>
+<title>Rx Capture Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -446,13 +446,14 @@ body.panel-open .sec-b{padding:18px 20px 20px}
 </style>
 </head>
 <body>
+<div class="fine" style="padding:4px 14px;text-align:center;background:var(--surface-2)">Independent research prototype. Synthetic consults. Not for real patients.</div>
 <header class="top">
   <div class="top-in">
     <button class="back" aria-label="Back" data-act="soon"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
     <div class="avatar" aria-hidden="true">RA</div>
     <div>
-      <div class="pt-name">raj <svg class="i" style="width:15px;height:15px;color:var(--muted)" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
-      <div class="pt-meta">M, 22y</div>
+      <div class="pt-name">Rx Capture Lab <svg class="i" style="width:15px;height:15px;color:var(--muted)" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="pt-meta">raj · M, 22y</div>
     </div>
     <div class="top-actions">
       <button class="btn btn-outline" data-act="vtoggle" id="vr-toggle"><span data-icon="mic"></span>Voice Rx<span class="new-badge hide-sm">New</span></button>
@@ -499,7 +500,7 @@ body.panel-open .sec-b{padding:18px 20px 20px}
       <div class="cap-status" id="cap-status">Tap to start listening</div>
       <div class="cap-hint" id="cap-hint">Speak naturally in Hindi, English or Hinglish. Say each medicine's name, dose, how often and for how long, e.g. “Dolo 650, din mein teen baar, paanch din”.</div>
       <div class="bars" id="bars" aria-hidden="true"></div>
-      <div class="timer" id="timer">00:00</div>
+      <div class="timer"><span id="timer">00:00</span> <span id="remaining" class="fine" hidden></span></div>
     </div>
     <div class="msg" id="voice-msg" role="status"></div>
     <div class="ts-box">
@@ -546,13 +547,13 @@ body.panel-open .sec-b{padding:18px 20px 20px}
     <div class="fgroup"><span>Speech language (live transcript)</span>
       <select id="set-lang"><option value="en-IN">English (India), best for Hinglish in Roman script</option><option value="hi-IN">Hindi (India)</option></select>
     </div>
+    <p class="fine" id="server-key-status" hidden>Server key active</p>
     <div class="gem-only">
-      <div class="fgroup"><span>Gemini API key</span><input type="password" id="set-key" placeholder="Paste your free key" autocomplete="off">
-        <div class="fine">Get one free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The key is sent only to Google. Use a test key for demos, not production.</div></div>
+      <div class="fgroup"><span id="set-key-label">Use your own Gemini key (optional)</span><input type="password" id="set-key" aria-labelledby="set-key-label" placeholder="Paste your free key" autocomplete="off">
+        <div class="fine">Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Your key is kept for this browser session and sent through this app to Google.</div></div>
       <div class="fgroup"><span>Model</span><input type="text" id="set-model" list="dl-models">
-        <datalist id="dl-models"><option value="gemini-3.8-flash"><option value="gemini-3.6-flash"><option value="gemini-3.5-flash-lite"><option value="gemini-2.5-flash"></datalist>
-        <div class="fine">Any free-tier Flash model works. If one is retired, pick another.</div></div>
-      <label class="chk"><input type="checkbox" id="set-remember"> Remember key on this device</label>
+        <datalist id="dl-models"></datalist>
+        <div class="fine">Choose a model enabled for this app.</div></div>
       <div style="margin-top:12px"><button class="btn btn-outline btn-sm" id="test-key">Test connection</button> <span class="fine" id="test-out"></span></div>
     </div>
   
@@ -1048,19 +1049,30 @@ const blankRx = () => ({ vitals:{}, symptoms:[], examinations:[], diagnosis:[], 
 
 const S = {
   rx: blankRx(), log: [], tester: '',
-  settings: { engine:'browser', lang:'en-IN', key:'', model:'gemini-3.8-flash', remember:false },
+  settings: { engine:'browser', lang:'en-IN', key:'', model:'' },
   draft: null, undo: null, sessions: 0, savedSec: 0,
 };
-try { const s = JSON.parse(localStorage.getItem('voicerx-settings') || 'null'); if (s) Object.assign(S.settings, s); } catch (e) {}
+const CONFIG = { available:false, maxAudioSec:100, maxBodyBytes:4 * 1024 ** 2 };
+let preferredEngine;
+try {
+  const saved = JSON.parse(localStorage.getItem('voicerx-settings') || 'null');
+  if (saved) {
+    preferredEngine = saved.engine === 'browser' || saved.engine === 'gemini' ? saved.engine : undefined;
+    S.settings.engine = preferredEngine || S.settings.engine;
+    S.settings.lang = saved.lang || S.settings.lang;
+    S.settings.model = saved.model || '';
+    saveSettings();
+  }
+} catch (e) {}
+try { S.settings.key = sessionStorage.getItem('voicerx-key') || ''; } catch (e) {}
 function saveSettings() {
-  try {
-    const keep = { ...S.settings }; if (!keep.remember) keep.key = '';
-    localStorage.setItem('voicerx-settings', JSON.stringify(keep));
-  } catch (e) {}
+  const { lang, model } = S.settings;
+  try { localStorage.setItem('voicerx-settings', JSON.stringify({ engine:preferredEngine, lang, model })); } catch (e) {}
 }
 try { S.log = JSON.parse(localStorage.getItem('voicerx-log') || '[]'); S.tester = localStorage.getItem('voicerx-tester') || ''; } catch (e) {}
 function saveLog() { try { localStorage.setItem('voicerx-log', JSON.stringify(S.log)); localStorage.setItem('voicerx-tester', S.tester); } catch (e) {} }
-const useGemini = () => S.settings.engine === 'gemini' && S.settings.key.trim();
+const geminiAvailable = () => CONFIG.available || Boolean(S.settings.key);
+const useGemini = () => S.settings.engine === 'gemini' && geminiAvailable();
 
 /* ---------------- Toast ---------------- */
 let toastTimer;
@@ -1249,35 +1261,62 @@ $('#scrim').addEventListener('click', closeTop);
 /* ---------------- Settings ---------------- */
 function syncEngineUI() {
   const g = S.settings.engine === 'gemini';
-  const label = g ? (S.settings.key ? 'Gemini (free tier)' : 'Gemini, key missing') : 'On-device (free)';
+  const label = g ? (geminiAvailable() ? 'Gemini (free tier)' : 'Gemini, key missing') : 'On-device (free)';
   $('#eng-label').textContent = label;
-  $('#eng-pill').innerHTML = `<span class="dot" style="${g && !S.settings.key ? 'background:var(--amber)' : ''}"></span>${g ? 'Gemini' : 'On-device'}`;
+  $('#eng-pill').innerHTML = `<span class="dot" style="${g && !geminiAvailable() ? 'background:var(--amber)' : ''}"></span>${g ? 'Gemini' : 'On-device'}`;
   $('#upload-btn').hidden = !g;
+  $('#server-key-status').hidden = !CONFIG.available;
+}
+async function loadConfig() {
+  try {
+    const response = await fetch('/api/config', { signal:AbortSignal.timeout(4000) });
+    if (!response.ok) return;
+    const { gemini, limits } = await response.json();
+    const models = gemini.models.filter(model => model !== 'gemini-2.5-flash');
+    CONFIG.available = gemini.available;
+    CONFIG.maxAudioSec = limits.max_audio_sec;
+    CONFIG.maxBodyBytes = limits.max_body_mb * 1024 ** 2;
+    $('#dl-models').replaceChildren(...models.map(model => new Option(model, model)));
+    if (!models.includes(S.settings.model)) {
+      S.settings.model = models.includes(gemini.model) ? gemini.model : models[0] || '';
+    }
+    if (!preferredEngine && CONFIG.available) S.settings.engine = 'gemini';
+    $('#set-model').value = S.settings.model;
+    syncSettingsEngine();
+    syncEngineUI();
+  } catch (e) { /* The on-device engine works without the config endpoint. */ }
+}
+function syncSettingsEngine() {
+  const body = $('#set-body');
+  $$('input[name=engine]', body).forEach(r => r.checked = r.value === S.settings.engine);
+  body.classList.toggle('gem', S.settings.engine === 'gemini');
 }
 function openSettings() {
-  const b = $('#set-body');
-  $$('input[name=engine]', b).forEach(r => r.checked = r.value === S.settings.engine);
-  b.classList.toggle('gem', S.settings.engine === 'gemini');
+  syncSettingsEngine();
   $('#set-lang').value = S.settings.lang; $('#set-key').value = S.settings.key; $('#set-model').value = S.settings.model;
-  $('#set-remember').checked = S.settings.remember; $('#test-out').textContent = '';
+  $('#test-out').textContent = '';
   showView('settings');
 }
 $('#set-body').addEventListener('change', e => {
   const t = e.target;
-  if (t.name === 'engine') { S.settings.engine = t.value; $('#set-body').classList.toggle('gem', t.value === 'gemini'); }
+  if (t.name === 'engine') { preferredEngine = S.settings.engine = t.value; syncSettingsEngine(); }
   if (t.id === 'set-lang') S.settings.lang = t.value;
-  if (t.id === 'set-remember') S.settings.remember = t.checked;
   saveSettings(); syncEngineUI();
 });
 $('#set-body').addEventListener('input', e => {
-  if (e.target.id === 'set-key') S.settings.key = e.target.value.trim();
+  if (e.target.id === 'set-key') {
+    S.settings.key = e.target.value.trim();
+    try {
+      if (S.settings.key) sessionStorage.setItem('voicerx-key', S.settings.key);
+      else sessionStorage.removeItem('voicerx-key');
+    } catch (e) {}
+  }
   if (e.target.id === 'set-model') S.settings.model = e.target.value.trim();
   saveSettings(); syncEngineUI();
 });
 $('#test-key').addEventListener('click', async () => {
   const o = $('#test-out'); o.textContent = 'Testing…';
-  if (!S.settings.key) { o.textContent = 'Paste a key first.'; return; }
-  try { const r = await geminiExtract({ text:'Dolo 650 TDS after food 5 days.' }); o.textContent = r.medications && r.medications.length ? `Connected. Gemini returned ${r.medications[0].brand}.` : 'Connected.'; }
+  try { const { result:r } = await geminiExtract({ text:'Dolo 650 TDS after food 5 days.' }); o.textContent = r.medications && r.medications.length ? `Connected. Gemini returned ${r.medications[0].brand}.` : 'Connected.'; }
   catch (err) { o.textContent = 'Failed: ' + err.message; }
 });
 
@@ -1319,7 +1358,7 @@ function openVoice() {
   if (curView === 'review' && S.draft && !S.draft.logged) { showView('review'); return; }
   if (R.state !== 'listening' && R.state !== 'processing') {
     voiceMsg(''); setVState('idle'); $('#timer').textContent = '00:00'; resetBars();
-    if (S.settings.engine === 'gemini' && !S.settings.key) voiceMsg('Gemini is selected but no API key is set. Add one in settings, or the on-device parser will be used.', 'info');
+    if (S.settings.engine === 'gemini' && !geminiAvailable()) voiceMsg('Gemini is unavailable. Add a key in Settings or use the on-device parser.', 'info');
   }
   syncEngineUI(); showView('voice');
 }
@@ -1339,11 +1378,13 @@ function drawBars() {
 function tick() {
   const s = Math.floor((Date.now() - R.t0) / 1000);
   $('#timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  if (s >= 480) stopListening(true);
+  if (R.maxAudioSec) $('#remaining').textContent = `${Math.max(0, R.maxAudioSec - s)}s remaining`;
+  if (s >= (R.maxAudioSec || 480)) stopListening(true);
 }
 
 async function startListening() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  await configReady;
   const gem = useGemini();
   voiceMsg('');
   if (!SR && !gem) { voiceMsg('Live speech-to-text needs Chrome or Edge. Switch to Gemini in settings, type the consult below, or play a sample.'); return; }
@@ -1376,9 +1417,15 @@ async function startListening() {
     R.rec = rec; try { rec.start(); } catch (e) {}
   }
   R.active = true; R.t0 = Date.now(); R.timer = setInterval(tick, 250); R.source = 'Live mic';
+  R.maxAudioSec = gem ? CONFIG.maxAudioSec : null;
+  $('#remaining').hidden = !R.maxAudioSec;
+  tick();
   setVState('listening'); drawBars();
 }
 async function stopListening(go) {
+  if (!R.active) return;
+  $('#remaining').hidden = true;
+  R.maxAudioSec = null;
   if (R.sim) { clearInterval(R.sim); R.sim = null; R.active = false; clearInterval(R.timer); cancelAnimationFrame(R.raf); resetBars(); if (go) { const txt = R.simText; R.simText = ''; $('#ts').value = txt; runPipeline({ text:txt, source:R.source }); } else setVState('idle'); return; }
   R.active = false; clearInterval(R.timer); cancelAnimationFrame(R.raf); resetBars();
   try { R.rec && R.rec.stop(); } catch (e) {}
@@ -1412,7 +1459,7 @@ $('#gen-btn').addEventListener('click', () => {
 });
 $('#sample-grid').addEventListener('click', e => { const b = e.target.closest('[data-sample]'); if (b) playSample(b.dataset.sample); });
 $('#upload-btn').addEventListener('click', () => $('#upload').click());
-$('#upload').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (!useGemini()) { voiceMsg('Audio upload needs the Gemini engine with a key. Open settings to add one.'); return; } runPipeline({ text:'', blob:f, source:'Uploaded audio' }); });
+$('#upload').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (!useGemini()) { voiceMsg('Audio upload needs an available Gemini engine. Check Settings.'); return; } runPipeline({ text:'', blob:f, source:'Uploaded audio' }); });
 
 /* ---------------- Pipeline ---------------- */
 function procStep(i) {
@@ -1421,24 +1468,29 @@ function procStep(i) {
 async function runPipeline({ text, blob, source }) {
   if (!text && !blob) { voiceMsg('Nothing was heard. Check the mic and try again, or play a sample.'); setVState('idle'); return; }
   setVState('processing'); procStep(0);
-  const t0 = performance.now(); let draft, engine;
+  const t0 = performance.now(); let draft, engine, geminiMeta;
   try {
+    await configReady;
     if (useGemini()) {
-      const res = await geminiExtract({ text, blob });
+      const { result, meta } = await geminiExtract({ text, blob, upload:source === 'Uploaded audio' });
       procStep(1); await sleep(200);
-      draft = fromGemini(res, text); engine = `Gemini · ${S.settings.model}`;
+      draft = fromGemini(result, text);
+      geminiMeta = meta;
+      engine = `Gemini · ${meta.model}`;
     } else {
       await sleep(450); procStep(1); await sleep(450);
       draft = fromLocal(RX.parse(text)); engine = 'On-device parser';
     }
   } catch (err) {
-    console.error(err);
-    if (!text) { setVState('idle'); voiceMsg('Gemini couldn\'t process the audio: ' + err.message); return; }
-    toast('Gemini request failed (' + err.message.slice(0, 80) + '). Used the on-device parser instead.', null, null, 6500);
+    if (!text) { setVState('idle'); voiceMsg(err.message); return; }
+    const message = err.code === 'QUOTA_EXHAUSTED'
+      ? 'The free Gemini quota is used up for now. Used the on-device parser instead.'
+      : 'Gemini request failed (' + err.message.slice(0, 80) + '). Used the on-device parser instead.';
+    toast(message, null, null, 6500);
     draft = fromLocal(RX.parse(text)); engine = 'On-device parser (Gemini fallback)';
   }
   procStep(2); safetyCheck(draft); fillFromUsual(draft); await sleep(450); procStep(3);
-  draft.meta = { engine, ms:Math.round(performance.now() - t0) }; draft.source = source || 'Unknown';
+  draft.meta = { ...geminiMeta, engine, ms:Math.round(performance.now() - t0) }; draft.source = source || 'Unknown';
   S.draft = draft; await sleep(200);
   setVState('idle'); openReview();
 }
@@ -1449,58 +1501,64 @@ function fromLocal(p) {
 }
 
 /* ---------------- Gemini ---------------- */
-const GEM_PROMPT = `You are a clinical scribe for Indian OPD consultations in Hindi, English or Hinglish.
-Convert the consultation (audio or transcript) into a structured prescription draft that a doctor will review.
-
-Rules:
-1. Include ONLY information actually said in the consultation.
-2. Never add a medicine, test or advice that was not said, even if it would be medically sensible.
-3. If something is not mentioned, use null or an empty list.
-4. Write medicine brand names as they appear on Indian prescriptions (e.g. "Dolo 650", "Pan-D", "Montair LC").
-5. frequency must be one of OD, BD, TDS, QID, HS, SOS or null. timing must be one of "After food", "Before food", "Empty stomach", "With food" or null.
-6. "evidence" must be a short exact quote (3-12 words) from the transcript that supports the item.
-7. confidence is "low" when the word was unclear, could be a different sound-alike brand, or you had to guess.
-8. transcript: write what was said in Roman-script Hinglish, keeping English words and brand names in English.
-
-Return ONLY JSON in this shape:
-{"transcript":"","vitals":{"bp":null,"temp":null,"pulse":null,"spo2":null,"weight":null,"sugar":null},
-"symptoms":[{"text":"","evidence":"","confidence":"high"}],"examinations":[],"diagnosis":[],"advices":[],"investigations":[],
-"medications":[{"brand":"","strength":null,"frequency":null,"timing":null,"duration":null,"instructions":null,"evidence":"","confidence":"high"}],
-"follow_up":{"text":null,"evidence":""}}`;
-
 async function blobToB64(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); }); }
-function encodeWav(samples, sr) {
-  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+const WAV_RATE = 16000;
+const WAV_HEADER_BYTES = 44;
+const MAX_UPLOAD_WAV_BYTES = 3 * 1024 ** 2;
+function encodeWav(samples, bytesPerSample) {
+  const dataSize = samples.length * bytesPerSample;
+  const buf = new ArrayBuffer(WAV_HEADER_BYTES + dataSize + dataSize % 2), v = new DataView(buf);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
-  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-  w(36, 'data'); v.setUint32(40, samples.length * 2, true);
-  for (let i = 0, o = 44; i < samples.length; i++, o += 2) { const s = Math.max(-1, Math.min(1, samples[i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  w(0, 'RIFF'); v.setUint32(4, buf.byteLength - 8, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, WAV_RATE, true); v.setUint32(28, WAV_RATE * bytesPerSample, true); v.setUint16(32, bytesPerSample, true); v.setUint16(34, bytesPerSample * 8, true);
+  w(36, 'data'); v.setUint32(40, dataSize, true);
+  for (let i = 0, o = WAV_HEADER_BYTES; i < samples.length; i++, o += bytesPerSample) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    if (bytesPerSample === 2) v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    else v.setUint8(o, Math.round((s + 1) * 127.5));
+  }
   return new Blob([v], { type:'audio/wav' });
 }
-async function toWav16k(blob) {
+async function toWav16k(blob, upload, availableBytes) {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const audio = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
-  const off = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+  let audio;
+  try { audio = await ctx.decodeAudioData(await blob.arrayBuffer()); }
+  finally { await ctx.close(); }
+  const samples = Math.ceil(audio.duration * WAV_RATE);
+  const pcm16Bytes = WAV_HEADER_BYTES + samples * 2;
+  const exceedsBudget = 4 * Math.ceil(pcm16Bytes / 3) > availableBytes;
+  if (upload && (pcm16Bytes > MAX_UPLOAD_WAV_BYTES || exceedsBudget)) {
+    throw new Error('This audio exceeds 3 MB after WAV conversion. Trim it or upload a shorter clip.');
+  }
+  // A full live recording can exceed the JSON budget as 16-bit PCM once base64-encoded.
+  // Use 8-bit PCM for those recordings to keep the full duration at 16 kHz.
+  const bytesPerSample = exceedsBudget ? 1 : 2;
+  const off = new OfflineAudioContext(1, samples, WAV_RATE);
   const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
-  return encodeWav((await off.startRendering()).getChannelData(0), 16000);
+  return encodeWav((await off.startRendering()).getChannelData(0), bytesPerSample);
 }
-async function geminiExtract({ text, blob }) {
-  const parts = [];
+async function geminiExtract({ text, blob, upload }) {
+  const input = {};
+  if (S.settings.model) input.model = S.settings.model;
   if (blob) {
-    const wav = await toWav16k(blob);
-    parts.push({ inlineData:{ mimeType:'audio/wav', data:await blobToB64(wav) } });
-    parts.push({ text:'The consultation audio is attached.' + (text ? ' A rough live browser transcript (may contain errors): ' + text : '') });
-  } else parts.push({ text:'Consultation transcript:\n' + text });
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.settings.model)}:generateContent?key=${encodeURIComponent(S.settings.key)}`;
-  const r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({
-    systemInstruction:{ parts:[{ text:GEM_PROMPT }] }, contents:[{ role:'user', parts }],
-    generationConfig:{ temperature:0, responseMimeType:'application/json' } }) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j.error && j.error.message) || `HTTP ${r.status}`);
-  const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
-  if (!out) throw new Error('Empty response from Gemini');
-  return JSON.parse(out.replace(/```json|```/g, '').trim());
+    input.audio = { mime_type:'audio/wav', data:'' };
+    if (text) input.browser_transcript = text;
+    const availableBytes = CONFIG.maxBodyBytes - new TextEncoder().encode(JSON.stringify(input)).length;
+    const wav = await toWav16k(blob, upload, availableBytes);
+    input.audio.data = await blobToB64(wav);
+  } else input.transcript = text;
+  const body = JSON.stringify(input);
+  if (new TextEncoder().encode(body).length > CONFIG.maxBodyBytes) {
+    throw new Error('The consult exceeds the request size limit. Try a shorter consult.');
+  }
+  const headers = { 'Content-Type':'application/json' };
+  if (S.settings.key) headers['X-Gemini-Key'] = S.settings.key;
+  const response = await fetch('/api/extract', { method:'POST', headers, body });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw Object.assign(new Error(payload.error?.message || `HTTP ${response.status}`), { code:payload.error?.code });
+  }
+  return payload;
 }
 function fromGemini(res, browserText) {
   const transcript = String(res.transcript || browserText || '').trim();
@@ -1714,6 +1772,8 @@ function logSession(outcome) {
   const items = allItems(d), orig = items.filter(i => d.orig[i.id]);
   S.log.push({
     time:new Date().toLocaleString('en-IN'), tester:S.tester, input:d.source, engine:d.meta.engine, outcome,
+    model:d.meta.model, key_source:d.meta.key_source, latency_ms:d.meta.latency_ms,
+    tokens_in:d.meta.tokens_in, tokens_out:d.meta.tokens_out, repair_attempts:d.meta.repair_attempts,
     heard_items:orig.length, heard_meds:d.medications.filter(m => d.orig[m.id] && m.source !== 'history').length,
     usual_offered:d.offered ? d.offered.size : 0, usual_added:d.medications.filter(m => m.source === 'history').length,
     fields_filled_from_usual:d.usualFilled || 0, flagged:items.filter(i => i.conf === 'confirm').length,
@@ -1781,7 +1841,7 @@ function openPreview() {
 }
 
 /* ---------------- Test log ---------------- */
-const LOG_COLS = [['time','Time'],['tester','Tester'],['input','Input'],['outcome','Outcome'],['heard_items','Heard items'],['heard_meds','Meds heard'],['usual_offered','Usual offered'],['usual_added','Usual added'],['fields_filled_from_usual','Fields filled from usual'],['flagged','Flagged'],['edited','Edited'],['unticked_or_removed','Unticked/removed'],['typed_by_doctor','Typed by doctor'],['added_to_rx','Added to Rx'],['review_seconds','Review time (s)'],['engine','Engine']];
+const LOG_COLS = [['time','Time'],['tester','Tester'],['input','Input'],['outcome','Outcome'],['heard_items','Heard items'],['heard_meds','Meds heard'],['usual_offered','Usual offered'],['usual_added','Usual added'],['fields_filled_from_usual','Fields filled from usual'],['flagged','Flagged'],['edited','Edited'],['unticked_or_removed','Unticked/removed'],['typed_by_doctor','Typed by doctor'],['added_to_rx','Added to Rx'],['review_seconds','Review time (s)'],['engine','Engine'],['model','Model'],['key_source','Key source'],['latency_ms','Latency (ms)'],['tokens_in','Tokens in'],['tokens_out','Tokens out'],['repair_attempts','Repair attempts']];
 function renderLog() {
   $('#log-count').textContent = S.log.length ? `${S.log.length} session${S.log.length === 1 ? '' : 's'} recorded` : 'No sessions yet. Run Voice Rx and they will appear here.';
   $('#log-table').innerHTML = S.log.length ? `<table><thead><tr>${LOG_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${S.log.slice().reverse().map(r => `<tr>${LOG_COLS.map(c => `<td>${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
@@ -1803,6 +1863,7 @@ buildPage();
 renderRx();
 syncEngineUI();
 setVState('idle');
+const configReady = loadConfig();
 
 </script>
 </body>
