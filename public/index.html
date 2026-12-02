@@ -120,10 +120,6 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 .menu { position: absolute; top: calc(100% + 4px); right: 0; min-width: 208px; padding: 4px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--overlay-shadow) }
 .menu :is(button,a) { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px; color: var(--ink); border-radius: var(--r-sm); text-decoration: none; text-align: left }
 .menu :is(button,a):hover { background: var(--brand-soft) }
-.disclaimer-bar { background: var(--brand-soft); color: var(--brand) }
-.disclaimer-in { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; font-size: 12px; font-weight: 700 }
-.disclaimer-in .icon-btn { color: inherit }
-
 .intro { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; column-gap: 16px; padding-block: 12px }
 .intro-copy { grid-column: 1/-1 }
 .intro h1 { margin: 0; font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; line-height: 1.12; letter-spacing: -.042em }
@@ -345,6 +341,7 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 .scrim.open { display: block }
 .modal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 60; width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--overlay-shadow) }
 .modal.open { display: block }
+#mic-notice { width: min(360px, calc(100vw - 24px)) }
 #testlog { width: min(960px, calc(100vw - 24px)) }
 #preview { width: min(760px, calc(100vw - 24px)) }
 .m-h { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--line) }
@@ -431,13 +428,6 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
     </nav>
   </div>
 </header>
-
-<div class="disclaimer-bar" id="disclaimer-bar">
-  <div class="wrap disclaimer-in">
-    <span>Independent research prototype · Synthetic consults only · Not for real patients</span>
-    <button class="icon-btn" data-act="dismiss-disclaimer" aria-label="Dismiss research disclaimer"><span data-icon="x"></span></button>
-  </div>
-</div>
 
 <section class="intro wrap" aria-labelledby="intro-title">
   <div class="intro-copy">
@@ -565,6 +555,11 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 <button class="fab" data-act="voice" aria-controls="vpanel"><span data-icon="mic"></span>Voice Rx</button>
 
 <div class="scrim" id="scrim"></div>
+
+<section class="modal" id="mic-notice" role="dialog" aria-modal="true" aria-label="Microphone notice" aria-describedby="mic-notice-text">
+  <div class="m-b" id="mic-notice-text">Use synthetic consults only. Don't record real patients.</div>
+  <div class="m-f"><button class="btn btn-primary" id="mic-notice-ok">Got it</button></div>
+</section>
 
 <!-- Vitals -->
 <section class="modal" id="vitals" role="dialog" aria-modal="true" aria-labelledby="vit-title">
@@ -1200,11 +1195,6 @@ document.addEventListener('click', e => {
     $(target).focus();
   }
   else if (a === 'close-panel') hidePanel();
-  else if (a === 'dismiss-disclaimer') {
-    $('#disclaimer-bar').hidden = true;
-    try { sessionStorage.setItem('rx-disclaimer-dismissed', '1'); } catch (e) {}
-    $('[data-act=try-sample]').focus({ preventScroll:true });
-  }
   else if (a === 'clear-voice') { if (R.state === 'listening') stopListening(false); $('#ts').value = ''; voiceMsg(''); $('#timer').textContent = '00:00'; }
   else if (a === 'close-review') closeReview();
   else if (a === 'settings') {
@@ -1286,7 +1276,7 @@ function syncOverlay() {
   panel.setAttribute('role', overlay ? 'dialog' : 'complementary');
   if (overlay) panel.setAttribute('aria-modal', 'true');
   else panel.removeAttribute('aria-modal');
-  $$('.top, .intro, .disclaimer-bar, .consult, .site-footer, .fab').forEach(el => el.inert = Boolean(modal || overlay));
+  $$('.top, .intro, .consult, .site-footer, .fab').forEach(el => el.inert = Boolean(modal || overlay));
   panel.inert = Boolean(modal);
   $$('.modal').forEach(el => el.inert = Boolean(modal && '#' + el.id !== modal));
 }
@@ -1515,7 +1505,19 @@ function playSample(id) {
     if (i >= words.length) { stopListening(true); }
   }, 70);
 }
-$('#mic-btn').addEventListener('click', () => R.state === 'listening' ? stopListening(true) : startListening());
+let micNoticeAccepted = false;
+try { micNoticeAccepted = sessionStorage.getItem('rx-mic-notice-accepted') === '1'; } catch (e) {}
+$('#mic-btn').addEventListener('click', () => {
+  if (R.state === 'listening') stopListening(true);
+  else if (micNoticeAccepted) startListening();
+  else openModal('#mic-notice');
+});
+$('#mic-notice-ok').addEventListener('click', () => {
+  micNoticeAccepted = true;
+  try { sessionStorage.setItem('rx-mic-notice-accepted', '1'); } catch (e) {}
+  closeModal('#mic-notice');
+  startListening();
+});
 $('#gen-btn').addEventListener('click', () => {
   if (R.state === 'listening') return stopListening(true);
   const txt = $('#ts').value.trim();
@@ -1952,7 +1954,6 @@ renderRx();
 syncEngineUI();
 setVState('idle');
 const configReady = loadConfig();
-try { $('#disclaimer-bar').hidden = sessionStorage.getItem('rx-disclaimer-dismissed') === '1'; } catch (e) {}
 if (!compactPanel.matches) openVoice();
 
 </script>
