@@ -6,488 +6,475 @@
 <title>Rx Capture Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f5f7f8; --surface:#fff; --surface-2:#f8fafa; --text:#17211f; --muted:#667573; --faint:#98a4a2;
-  --border:#e4e9e9; --border-strong:#d3dcdb;
-  --primary:#3b877d; --primary-strong:#2e6f66; --primary-soft:#e8f4f1; --primary-ink:#1f5a52;
-  --amber:#9a5b00; --amber-soft:#fff3d9; --amber-line:#f0c46c;
-  --red:#b42318; --red-soft:#fdeceb;
-  --hl-sym:#ffe7c2; --hl-exam:#dfe9ff; --hl-dx:#efe2ff; --hl-med:#cdeee7; --hl-adv:#dcf3d6; --hl-inv:#d6ecff; --hl-fu:#ffdcea; --hl-vit:#ffe0d6;
-  --hist:#5a4ec4; --hist-soft:#f1efff; --hist-line:#cbc4f6;
-  --shadow:0 1px 2px rgba(16,24,40,.04),0 2px 10px rgba(16,24,40,.05);
-  --shadow-lg:0 24px 60px rgba(15,35,32,.22);
-  --r:14px; --r-sm:10px;
-  color-scheme:light;
+:root {
+  color-scheme: light;
+  --bg: #F6F6F9;
+  --surface: #FFFFFF;
+  --surface-2: #F1F1F6;
+  --ink: #14141F;
+  --muted: #5D5D72;
+  --line: #E3E3EC;
+  --brand: #3B3BC4;
+  --brand-soft: #ECECFB;
+  --heard: #0B7A75;
+  --heard-soft: #E3F4F2;
+  --usual: #8A3FD1;
+  --usual-soft: #F3EAFB;
+  --flag: #A15C00;
+  --flag-soft: #FFF3DC;
+  --danger: #B42318;
+  --hl-sym: #FBE7CF;
+  --hl-exam: #DFEAFC;
+  --hl-dx: #EDE4FA;
+  --hl-med: var(--heard-soft);
+  --hl-adv: #E6F1D8;
+  --hl-inv: #E0ECF0;
+  --hl-fu: #F9E0EC;
+  --hl-vit: #F9DFDA;
+  --on-brand: #FFFFFF;
+  --scrim: #14141F66;
+  --shadow: 0 1px 2px #14141F0A;
+  --overlay-shadow: 0 16px 40px #14141F1A;
+  --r: 12px;
+  --r-sm: 8px;
+  --top-height: 60px;
+  --page-width: 1264px;
+  --gutter: 32px;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --usual-ink: color-mix(in srgb, var(--usual) 86%, var(--ink));
+  --flag-ink: color-mix(in srgb, var(--flag) 82%, var(--ink));
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0e1413; --surface:#151d1c; --surface-2:#1a2423; --text:#e5eeec; --muted:#9db0ad; --faint:#6f817e;
-    --border:#243130; --border-strong:#2f3f3d;
-    --primary:#5db1a5; --primary-strong:#7cc8bc; --primary-soft:#173430; --primary-ink:#a3ddd3;
-    --amber:#f2b84f; --amber-soft:#2e2412; --amber-line:#7a5a1d;
-    --red:#ff8a80; --red-soft:#3a1916;
-    --hl-sym:#4a3713; --hl-exam:#1e2d4d; --hl-dx:#33244d; --hl-med:#164039; --hl-adv:#1f3a1b; --hl-inv:#16334d; --hl-fu:#4a1f31; --hl-vit:#4a2418;
-    --hist:#b4abff; --hist-soft:#211d3b; --hist-line:#463f7c;
-    --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 24px 60px rgba(0,0,0,.55);
-    color-scheme:dark;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0F0F17;
+    --surface: #181824;
+    --surface-2: #222232;
+    --ink: #F1F1FA;
+    --muted: #B0B0C5;
+    --line: #36364C;
+    --brand: #B0AAFF;
+    --brand-soft: #29264F;
+    --heard: #70D3CA;
+    --heard-soft: #163734;
+    --usual: #D0A5FF;
+    --usual-soft: #35234A;
+    --flag: #FFC268;
+    --flag-soft: #372B1A;
+    --danger: #FF9C94;
+    --hl-sym: #493524;
+    --hl-exam: #23395B;
+    --hl-dx: #382A50;
+    --hl-adv: #2F4028;
+    --hl-inv: #233B46;
+    --hl-fu: #4A2C40;
+    --hl-vit: #4D2D2C;
+    --on-brand: #181333;
+    --scrim: #08080F99;
+    --shadow: 0 1px 2px #00000030;
+    --overlay-shadow: 0 16px 40px #00000066;
   }
 }
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
-svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.5 'Manrope', system-ui, sans-serif }
+button, input, select, textarea { font: inherit; color: inherit }
+button { min-height: 40px; border: 0; padding: 0; background: none; cursor: pointer }
+button:disabled { cursor: not-allowed }
+a { color: var(--brand) }
+:focus-visible, .search:has(input:focus-visible), .fu-input:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px }
+input, textarea, select { min-width: 0; accent-color: var(--brand) }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1 }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.fine, .gen { font-size: 12px; color: var(--muted) }
+.btn, .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: var(--r-sm); font-size: 13px; font-weight: 700; text-decoration: none }
+.btn { min-height: 40px; padding: 8px 12px; white-space: nowrap }
+.icon-btn { width: 40px; flex: none; color: var(--muted) }
+.btn-primary { color: var(--on-brand); background: var(--brand) }
+.btn-primary:hover { background: color-mix(in srgb, var(--brand) 88%, var(--ink)) }
+.btn-primary:disabled { color: var(--muted); background: var(--surface-2); border-color: var(--line) }
+.btn-ghost { color: var(--muted) }
+.btn-outline { color: var(--brand); border-color: var(--line); background: var(--surface) }
+.btn-ghost:hover, .btn-outline:hover, .icon-btn:hover { background: var(--brand-soft); color: var(--brand) }
+.btn-sm { font-size: 12px }
+.icon-btn[data-act^="rm"]:hover, .ri-act .icon-btn:hover { color: var(--danger); background: var(--surface-2) }
 
-/* ---------- Header ---------- */
-.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);border-top:4px solid #2b3533}
-.top-in{display:flex;align-items:center;gap:14px;padding:14px 28px}
-.back{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--text)}
-.back:hover{background:var(--surface-2)}
-.avatar{width:52px;height:52px;border-radius:50%;background:#d6f2ec;color:#1f5a52;display:grid;place-items:center;font-weight:600}
-@media (prefers-color-scheme:dark){.avatar{background:#1d3d38;color:#a3ddd3}}
-.pt-name{font-weight:600;font-size:17px;display:flex;align-items:center;gap:4px}
-.pt-meta{color:var(--muted);font-size:13px}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
-.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:9px;font-weight:600;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-primary:hover{background:var(--primary-strong)}
-@media (prefers-color-scheme:dark){.btn-primary{color:#0b1a18}}
-.btn-primary:disabled{background:var(--border-strong);color:var(--faint);cursor:not-allowed}
-.btn-ghost{color:var(--primary-ink)}
-.btn-ghost:hover{background:var(--primary-soft)}
-.btn-outline{border:1.5px solid var(--primary);color:var(--primary-ink);background:var(--surface)}
-.btn-outline:hover{background:var(--primary-soft)}
-.btn-sm{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
-.icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}
-.icon-btn:hover{background:var(--surface-2);color:var(--text)}
-.new-badge{font-size:10.5px;font-weight:600;background:var(--primary);color:#fff;border-radius:999px;padding:1px 7px;margin-left:2px}
-@media (prefers-color-scheme:dark){.new-badge{color:#0b1a18}}
+/* Product header and introduction */
+.wrap { width: min(calc(100% - 2 * var(--gutter)), var(--page-width)); margin-inline: auto }
+.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line) }
+.top-in, .top-actions, .wordmark { display: flex; align-items: center }
+.top-in { justify-content: space-between; min-height: var(--top-height); gap: 16px }
+.wordmark { gap: 8px; color: var(--ink); font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap }
+.logo { width: 32px; height: 32px; color: var(--on-brand); background: var(--brand); border-radius: var(--r-sm) }
+.top-actions { gap: 8px }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap }
+.engine-control { padding-inline: 8px; min-height: 40px }
+.engine-control:hover { border-color: var(--brand); background: var(--brand-soft) }
+.pill b { color: var(--ink) }
+.dot { width: 7px; height: 7px; flex: none; background: var(--heard); border-radius: 50% }
+.engine-missing .dot { background: var(--flag) }
+.menu-wrap { display: none; position: relative }
+.menu { position: absolute; top: calc(100% + 4px); right: 0; min-width: 208px; padding: 4px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--overlay-shadow) }
+.menu :is(button,a) { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px; color: var(--ink); border-radius: var(--r-sm); text-decoration: none; text-align: left }
+.menu :is(button,a):hover { background: var(--brand-soft) }
+.disclaimer-bar { background: var(--brand-soft); color: var(--brand) }
+.disclaimer-in { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; font-size: 12px; font-weight: 700 }
+.disclaimer-in .icon-btn { color: inherit }
 
-/* ---------- Layout ---------- */
-.page{display:grid;grid-template-columns:clamp(300px,33vw,610px) minmax(0,1fr);gap:30px;padding:30px 20px 120px 20px;max-width:1920px}
-.left{display:flex;flex-direction:column;gap:18px;align-self:start;position:sticky;top:104px}
-.right{display:flex;flex-direction:column;gap:30px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
-.side{display:flex;align-items:center;gap:16px;padding:16px 20px;min-height:72px}
-.side .ic{width:50px;height:50px;border-radius:10px;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center}
-.side h3{margin:0;font-size:15.5px;font-weight:600}
-.side .sub{font-size:12.5px;color:var(--muted)}
-.side .link{white-space:nowrap;margin-left:auto;color:var(--primary);font-weight:600;font-size:15px;padding:6px 10px;border-radius:8px}
-.side .link:hover{background:var(--primary-soft)}
+.intro { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; column-gap: 16px; padding-block: 12px }
+.intro-copy { grid-column: 1/-1 }
+.intro h1 { margin: 0; font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; line-height: 1.12; letter-spacing: -.042em }
+.intro p { margin: 8px 0 0; color: var(--muted); font-size: 14px }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
+.steps { display: flex; gap: 8px; align-items: center; align-self: center; margin: 16px 0 0; padding: 0; list-style: none; white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--muted) }
+.steps li { display: flex; align-items: center; gap: 8px }
+.steps .i { width: 16px; height: 16px; color: var(--brand) }
+.steps li + li::before { content: '→'; color: var(--muted); margin-right: 4px }
 
-.vr-card{padding:20px;border:1.5px dashed color-mix(in srgb,var(--primary) 45%,transparent);background:linear-gradient(180deg,var(--primary-soft),var(--surface) 70%)}
-.vr-card h3{margin:0 0 4px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
-.vr-card p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
-.vr-flow{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none;flex-wrap:wrap}
-.vr-flow li{font-size:12.5px;color:var(--primary-ink);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 12px}
-.vr-stat{margin-top:12px;font-size:12.5px;color:var(--muted)}
-.vr-stat b{color:var(--primary-ink)}
+/* Consult document */
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; padding-top: 8px }
+.consult, .vpanel { min-width: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow) }
+.consult-header, .consult-footer, .vp-h { display: flex; gap: 8px; align-items: center; padding: 8px 16px; min-height: 60px }
+.consult-header, .vp-h { border-bottom: 1px solid var(--line) }
+.consult-header { justify-content: space-between; flex-wrap: wrap }
+.consult-header h2, .vp-h h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; font-weight: 700 }
+.patient { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.patient .pill { white-space: normal }
+.consult-actions, .consult-footer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.vitals-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 0 100% }
+.vitals-chips:empty { display: none }
+.vitals-chips .v { color: var(--heard); background: var(--heard-soft) }
+.consult-footer { justify-content: flex-end; border-top: 1px solid var(--line) }
+.vr-stat { margin-right: auto; font-size: 12px; color: var(--muted) }
+.rx-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0 16px }
+.rx-section { min-width: 0; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.rx-section:nth-child(odd):not(.full) { padding-right: 16px }
+.rx-section.full { grid-column: 1/-1 }
+.rx-section:nth-last-child(-n+2) { border-bottom: 0 }
+.sec-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px }
+.sec-h h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 700 }
+.sec-h .ic { color: var(--muted); display: flex }
+.sec-h .i { width: 15px; height: 15px }
+.count { padding: 0 6px; border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand); font-size: 11px; font-weight: 700 }
+.search, .fu-input { display: flex; align-items: center; gap: 8px; min-height: 40px; padding-left: 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--muted) }
+.fu-input { padding-right: 12px }
+.search input, .fu-input input { width: 0; flex: 1; height: 38px; border: 0; outline: 0; padding: 0; background: none; color: var(--ink); font-size: 13px }
+.search .icon-btn { min-height: 40px; margin: -1px -1px -1px 0; color: var(--brand) }
+.chips, .quick, .usual-row { display: flex; flex-wrap: wrap; gap: 4px }
+.chips:not(:empty), .quick, .usual-row, .med-wrap:not(:empty) { margin-top: 8px }
+.chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding-left: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 13px }
+.chip.v { background: var(--heard-soft); box-shadow: inset 3px 0 var(--heard) }
+.chip-t { overflow-wrap: anywhere; cursor: text }
+.chip-edit { width: 100%; border: 0; background: var(--surface) }
+.mic-dot, .mic-tag { display: inline-flex; align-items: center; color: var(--heard); flex: none }
+.mic-dot .i, .mic-tag .i { width: 14px; height: 14px }
+.mic-tag.h { color: var(--usual) }
+.quick .btn { padding-inline: 8px }
+.notes { position: relative }
+.notes textarea { width: 100%; min-height: 84px; padding: 8px 12px 24px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); resize: vertical; font-size: 13px }
+.notes .ct { position: absolute; right: 12px; bottom: 10px; color: var(--muted); font-size: 11px; pointer-events: none }
+.med-wrap, .rx-table { overflow-x: auto }
+.med-wrap { position: relative }
+.med { width: 100%; border-collapse: collapse; table-layout: fixed }
+.med :is(th,td) { padding: 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+.med th { color: var(--muted); font-size: 11px; font-weight: 700 }
+.med tr.v td:first-child { box-shadow: inset 3px 0 var(--heard); background: var(--heard-soft) }
+.med tr.h td:first-child { box-shadow: inset 3px 0 var(--usual); background: var(--usual-soft) }
+.med-name { display: flex; align-items: center; gap: 4px }
+.med-name input { font-weight: 700 }
+.med :is(input,select) { width: 100%; height: 40px; padding-inline: 4px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 12px }
+.flash { animation: flash 2.4s ease-out }
+@keyframes flash { from { background: var(--heard-soft) } }
 
-/* ---------- Rx sections ---------- */
-.sec-h{display:flex;align-items:center;gap:16px;padding:18px 26px 18px 30px;border-bottom:1px solid var(--border)}
-.sec-h .ic{width:50px;height:50px;border-radius:10px;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center}
-.sec-h h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px}
-.sec-h .count{font-size:12px;font-weight:600;color:var(--primary-ink);background:var(--primary-soft);border-radius:999px;padding:1px 9px}
-.sec-h .icon-btn{margin-left:auto}
-.sec-b{padding:24px 30px 26px}
-.search{display:flex;align-items:center;gap:12px;height:60px;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 20px;background:var(--surface);color:var(--faint);transition:border-color .15s}
-.search:focus-within{border-color:var(--primary)}
-.search input{flex:1;border:0;outline:0;background:none;font-size:16px;color:var(--text);min-width:0}
-.search input::placeholder{color:var(--faint)}
-.search kbd{font-family:inherit;font-size:11.5px;border:1px solid var(--border);border-radius:6px;padding:1px 7px;color:var(--faint)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips:not(:empty){margin-top:14px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:5px 6px 5px 14px;font-size:13.5px;max-width:100%}
-.chip.v{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 35%,transparent)}
-.chip .chip-t{cursor:text;overflow-wrap:anywhere}
-.chip .mic-dot{color:var(--primary);display:inline-flex}
-.chip .mic-dot svg{width:13px;height:13px}
-.chip button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
-.chip button:hover{background:var(--red-soft);color:var(--red)}
-.chip button svg{width:13px;height:13px}
-.chip-edit{border:0;outline:0;background:none;font-size:13.5px;min-width:60px;width:auto}
-.flash{animation:flash 2.4s ease-out}
-tr.flash{animation:none}tr.flash td{animation:flashbg 2.4s ease-out}
-@keyframes flashbg{0%,30%{background:var(--primary-soft)}100%{background:transparent}}
-@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}25%{box-shadow:0 0 0 6px color-mix(in srgb,var(--primary) 18%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+/* Voice Rx capture */
+.vpanel { position: sticky; top: calc(var(--top-height) + 16px); max-height: calc(100dvh - var(--top-height) - 32px); display: flex; flex-direction: column; overflow: hidden }
+.vp-h { flex: none; gap: 8px }
+.vp-h .ic { width: 32px; height: 32px; border-radius: var(--r-sm); display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); flex: none }
+.vp-h .sp { margin-left: auto }
+.vview { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.v-scroll, .dr-b { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px; scroll-padding: 8px }
+.cap { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 8px 12px; align-items: center; padding: 12px; border-radius: var(--r); background: var(--surface-2) }
+.cap-copy { min-width: 0 }
+.mic-btn { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-brand) }
+.mic-btn .i { width: 22px; height: 22px }
+.listening .mic-btn { background: var(--danger); color: var(--on-brand) }
+.cap-status { font-size: 13px; font-weight: 700 }
+.cap-hint { margin-top: 4px; font-size: 12px; color: var(--muted) }
+.timer, .run-metrics, .log-table .metric { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.timer { text-align: right; color: var(--muted); font-size: 12px }
+.timer .fine { display: block; margin-top: 4px }
+.bars { display: none; grid-column: 1/-1; align-items: center; justify-content: center; gap: 4px; height: 28px }
+.listening .bars { display: flex }
+.bars span { width: 3px; max-height: 28px; background: var(--danger); border-radius: 3px }
+.samples { margin-top: 16px }
+.samples h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700 }
+.sample-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+.sample { min-width: 0; min-height: 60px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); text-align: left }
+.sample.wide { grid-column: 1/-1; background: var(--brand-soft); border-color: var(--brand-soft) }
+.sample:hover { border-color: var(--brand); background: var(--brand-soft) }
+.sample b, .sample span { display: block }
+.sample b { font-size: 13px }
+.sample span { margin-top: 2px; font-size: 11px; color: var(--muted) }
+.ts-box { margin-top: 16px }
+.ts-box label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; font-size: 12px; font-weight: 700 }
+#ts-mode { color: var(--muted); font-weight: 400 }
+.ts-box textarea { width: 100%; min-height: 80px; max-height: 220px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); font-size: 13px; resize: vertical }
+.msg { display: none; margin-top: 8px; border-radius: var(--r-sm); padding: 8px; font-size: 12px }
+.msg.show { display: block }
+.msg.warn, .gap { color: var(--flag-ink); background: var(--flag-soft) }
+.msg.info { color: var(--brand); background: var(--brand-soft) }
+.m-f, .dr-f { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; padding: 8px 16px; background: var(--surface); border-top: 1px solid var(--line) }
+.m-f .left-act { margin-right: auto }
+.proc { display: none; padding-block: 24px }
+.processing .proc { display: block }
+.processing :is(.cap,.ts-box,.samples,.m-f,.msg) { display: none }
+.proc ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none }
+.proc li { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px }
+.proc .st { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--line); border-radius: 50% }
+.proc .active { color: var(--ink); font-weight: 700 }
+.proc .active .st { border-top-color: var(--brand); animation: spin .8s linear infinite }
+.proc .done .st { color: var(--heard); background: var(--heard-soft) }
+.proc .st .i { width: 14px; height: 14px }
+@keyframes spin { to { transform: rotate(360deg) } }
 
-.med-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--border);border-radius:var(--r-sm)}
-.med-wrap:empty{display:none}
-table.med{width:100%;border-collapse:collapse;min-width:860px}
-table.med th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:10px 12px;background:var(--surface-2);border-bottom:1px solid var(--border)}
-table.med td{padding:8px 8px;border-bottom:1px solid var(--border);vertical-align:top}
-table.med tr:last-child td{border-bottom:0}
-table.med tr.v td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
-table.med input,table.med select,.field{width:100%;height:38px;border:1px solid transparent;border-radius:8px;background:transparent;padding:0 8px;font-size:13.5px}
-table.med input:hover,table.med select:hover{border-color:var(--border)}
-table.med input:focus,table.med select:focus{border-color:var(--primary);outline:0;background:var(--surface)}
-.med-name{display:flex;align-items:center;gap:4px}
-.med-name input{font-weight:600}
-.gen{font-size:11.5px;color:var(--muted);padding-left:8px}
-.mic-tag{display:inline-flex;color:var(--primary)}
-.mic-tag svg{width:14px;height:14px}
+/* Draft review */
+.dr-h { flex: none; padding: 8px 16px 0; border-bottom: 1px solid var(--line) }
+.dr-title { display: flex; align-items: center; gap: 8px }
+.dr-title h3 { margin: 0; font-size: 16px; font-weight: 700 }
+.run-metrics { margin-top: 4px; padding: 8px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); font-size: 11px; overflow-wrap: anywhere }
+.dr-sum { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-block: 8px; color: var(--muted); font-size: 12px }
+.dr-sum .flagc { font-weight: 700; color: var(--flag-ink) }
+.status-legend, .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px }
+.status-legend span { display: flex; align-items: center; gap: 4px }
+.status-legend b { color: var(--heard) }
+.status-legend span:nth-child(2) b { color: var(--usual) }
+.status-legend span:nth-child(3) b { color: var(--flag) }
+.tabs { display: flex; gap: 12px; margin-top: 4px }
+.tabs button { padding: 4px 2px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 12px; font-weight: 700 }
+.tabs button[aria-selected=true] { border-color: var(--brand); color: var(--brand) }
+.dr-b { background: var(--bg) }
+.rg { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r) }
+.rg + .rg { margin-top: 8px }
+.rg-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 12px; border-bottom: 1px solid var(--line) }
+.rg-h h3 { margin: 0; font-size: 13px }
+.rg-h .btn { margin-left: auto }
+.rg-h .n, .rg-empty { color: var(--muted); font-size: 12px }
+.rg-empty { padding: 8px 12px }
+.ri { display: flex; align-items: flex-start; gap: 4px; padding: 8px 8px 8px 12px; box-shadow: inset 3px 0 var(--heard) }
+.ri + .ri { border-top: 1px solid var(--line) }
+.ri.flag { background: var(--flag-soft); box-shadow: inset 3px 0 var(--flag) }
+.ri.hrow { box-shadow: inset 3px 0 var(--usual); background: var(--usual-soft) }
+.ri.off { box-shadow: none; color: var(--muted) }
+.ri.off .ri-text { text-decoration: line-through }
+.cb { display: grid; place-items: center; min-height: 40px; width: 24px; flex: none; cursor: pointer }
+.cb input { width: 16px; height: 16px; margin: 0 }
+.ri-main { min-width: 0; flex: 1 }
+.ri-text { width: 100%; min-height: 40px; padding: 4px; border: 1px solid transparent; border-radius: var(--r-sm); background: none; font-size: 13px; font-weight: 700 }
+.ri-text:hover, .ri-text:focus { border-color: var(--line); background: var(--surface) }
+.ri-act { display: flex; flex-direction: column; align-items: flex-end; flex: none }
+.btn-confirm { padding-inline: 8px; border: 1px solid var(--flag); border-radius: var(--r-sm); color: var(--flag-ink); background: var(--surface); font-size: 12px; font-weight: 700 }
+.btn-confirm:hover { background: var(--flag-soft) }
+.btn-confirm .i { display: none }
+.ok-tag { display: flex; align-items: center; gap: 4px; color: var(--heard); font-size: 11px }
+.ok-tag .i { width: 14px; height: 14px }
+.ri-meta { display: grid; gap: 4px; margin-top: 4px; font-size: 12px }
+.ri-meta :is(.ev,.note,.htag), .hint, .gap { display: flex; align-items: flex-start; gap: 4px }
+.ri-meta .i, .hint .i { width: 14px; height: 14px; margin-top: 2px }
+.ev { color: var(--heard); font-style: italic }
+.ev span, .note span { overflow-wrap: anywhere }
+.note { color: var(--flag-ink) }
+.tag, .miss-note { color: var(--muted) }
+.htag { color: var(--usual-ink) }
+.brand-row { display: grid }
+.brand-row .gen { padding-left: 4px }
+.rm-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 8px; margin-block: 4px }
+.rm-grid label, .fgroup, .vit-grid label { display: grid; gap: 4px; color: var(--muted); font-size: 12px }
+.rm-grid .wide { grid-column: 1/-1 }
+.rm-grid :is(input,select), .fgroup :is(input,select), .vit-grid input, .vit-row input { width: 100%; height: 40px; padding-inline: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: 13px }
+.rm-grid .miss { border-style: dashed }
+.rm-grid .usual { border-color: var(--usual); background: var(--usual-soft) }
+.vit-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px }
+.vit-row input { width: 84px }
+.vit-row .u { color: var(--muted) }
+.dr-f { flex-direction: column; align-items: stretch }
+.hint { color: var(--flag-ink); font-size: 12px }
+.hint.ok { color: var(--muted) }
+.dr-btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px }
+.ts-view { margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); line-height: 1.8; overflow-wrap: anywhere }
+.ts-view mark, .legend span { padding: 1px 3px; border-radius: 4px; color: var(--ink); background: var(--highlight, var(--heard-soft)) }
+.ts-view mark { text-decoration: underline; text-decoration-color: var(--heard); text-underline-offset: 3px }
+.hl-sym { --highlight: var(--hl-sym) }
+.hl-exam { --highlight: var(--hl-exam) }
+.hl-dx { --highlight: var(--hl-dx) }
+.hl-med { --highlight: var(--hl-med); font-weight: 700 }
+.hl-adv { --highlight: var(--hl-adv) }
+.hl-inv { --highlight: var(--hl-inv) }
+.hl-fu { --highlight: var(--hl-fu) }
+.hl-vit { --highlight: var(--hl-vit) }
+.ts-meta, .empty-state { margin-top: 8px; color: var(--muted); font-size: 12px }
+.gap { margin: 8px; padding: 8px; border-radius: var(--r-sm); font-size: 12px }
+.hist, .usual-row { background: var(--usual-soft); color: var(--usual-ink) }
+.hist { border-top: 1px solid var(--line) }
+.hist-h, .sug { display: flex; align-items: center; gap: 8px; padding: 8px 12px }
+.hist-h { flex-wrap: wrap; font-size: 13px; font-weight: 700 }
+.hist-h .btn { margin-left: auto }
+.hist-sub, .sug-why { color: var(--muted); font-size: 11px; font-weight: 400 }
+.sug { border-top: 1px solid var(--line) }
+.sug-main { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.sug-pat { font-size: 12px }
+.hadd, .usual-all { color: var(--usual-ink) }
+.usual-row { align-items: center; border-radius: var(--r-sm); padding: 4px 8px; font-size: 12px }
+.usual-lbl { display: inline-flex; align-items: center; gap: 4px; font-weight: 700 }
+.usual-chip { display: inline-flex; align-items: center; gap: 4px; padding-inline: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface) }
+.usual-chip span { color: var(--muted) }
+.usual-chip:hover { border-color: var(--usual) }
 
-.split{display:grid;grid-template-columns:1fr 1fr}
-.split>div+div{border-left:1px solid var(--border)}
-.split .sec-h{border-bottom:0}
-.split .sec-b{padding-top:6px}
-.fu-input{display:flex;align-items:center;height:60px;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 16px 0 20px;gap:10px}
-.fu-input:focus-within{border-color:var(--primary)}
-.fu-input input{flex:1;border:0;outline:0;background:none;font-size:16px;min-width:0}
-.fu-input .mic-tag{margin-right:2px}
-.quick{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.quick button{border:1px solid var(--border-strong);border-radius:999px;padding:8px 18px;font-size:13.5px;color:var(--primary-ink);font-weight:500}
-.quick button:hover{background:var(--primary-soft)}
-.notes{position:relative}
-.notes textarea{width:100%;height:180px;border:1px solid var(--border);border-radius:var(--r-sm);padding:16px 20px;resize:vertical;font-size:15px;background:var(--surface);outline:0}
-.notes textarea:focus{border-color:var(--primary)}
-.notes .ct{position:absolute;right:16px;bottom:14px;font-size:12px;color:var(--muted)}
-.custom{display:flex;justify-content:center;align-items:center;gap:10px;padding:22px;color:var(--primary-ink);font-weight:600;font-size:16px;width:100%}
-.custom:hover{background:var(--primary-soft)}
-.mod-count{text-align:right;color:var(--muted);font-size:13px;margin-top:-18px}
+/* Settings and dialogs */
+.eng { display: grid; gap: 8px; margin-top: 8px }
+.eng label { display: block; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer }
+.eng label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft) }
+.eng p { margin: 4px 0 0; color: var(--muted); font-size: 12px }
+.fgroup { margin-top: 12px }
+.gem-only { display: none }
+.gem .gem-only { display: block }
+.scrim, .panel-scrim { display: none; position: fixed; inset: 0; background: var(--scrim) }
+.scrim { z-index: 50 }
+.scrim.open { display: block }
+.modal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 60; width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--overlay-shadow) }
+.modal.open { display: block }
+#testlog { width: min(960px, calc(100vw - 24px)) }
+#preview { width: min(760px, calc(100vw - 24px)) }
+.m-h { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--line) }
+.m-h h2 { margin: 0; font-size: 17px }
+.m-b { padding: 16px }
+.vit-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+.log-table { overflow: auto; max-height: 46vh; border-radius: var(--r-sm) }
+.log-table:empty { display: none }
+.log-table table, .rx-doc table { width: 100%; border-collapse: collapse; font-size: 12px }
+.log-table :is(th,td), .rx-doc :is(th,td) { padding: 8px; border-bottom: 1px solid var(--line); text-align: left }
+.log-table :is(th,td) { white-space: nowrap }
+.log-table th, .rx-doc th { background: var(--surface-2); color: var(--muted) }
+.log-table th { position: sticky; top: 0 }
+.rx-doc { padding: 16px; border: 1px solid var(--line); border-radius: var(--r) }
+.rx-doc .hd { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid var(--brand) }
+.rx-doc h4 { margin: 12px 0 4px; color: var(--brand) }
+.rx-doc p { margin: 0 }
+.rx-doc .disclaim { margin-top: 16px; color: var(--muted); font-size: 12px }
+.rx-sym { font: 700 24px/1 Georgia, serif }
+.toast { position: fixed; z-index: 80; bottom: 24px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); display: none; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); box-shadow: var(--overlay-shadow) }
+.toast.show { display: flex }
+.toast button { color: var(--brand); padding-inline: 8px; font-weight: 700 }
+.site-footer { margin-top: 24px; padding-block: 16px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px }
+.site-footer p { margin: 0 }
+.fab { display: none }
 
-/* ---------- FAB ---------- */
-.fab{position:fixed;right:28px;bottom:28px;z-index:30;display:flex;align-items:center;gap:10px;height:58px;padding:0 22px 0 18px;border-radius:999px;background:var(--primary);color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 28px color-mix(in srgb,var(--primary) 45%,transparent)}
-.fab:hover{background:var(--primary-strong)}
-@media (prefers-color-scheme:dark){.fab{color:#0b1a18}}
-.fab .ring{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
-
-/* ---------- Overlays ---------- */
-.scrim{position:fixed;inset:0;background:rgba(12,24,22,.42);z-index:50;display:none;backdrop-filter:blur(2px)}
-.scrim.open{display:block}
-.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:20px;box-shadow:var(--shadow-lg);display:none}
-.modal.open{display:block;animation:pop .18s ease-out}
-@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%)}}
-.m-h{display:flex;align-items:center;gap:12px;padding:20px 24px 0}
-.m-h h2{margin:0;font-size:19px;font-weight:600}
-.m-h .icon-btn:last-child{margin-left:auto}
-.m-b{padding:16px 24px 24px}
-.pill{font-size:12px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);display:inline-flex;align-items:center;gap:6px}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--primary)}
-
-/* Voice capture */
-.cap{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
-.mic-btn{position:relative;width:104px;height:104px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px color-mix(in srgb,var(--primary) 40%,transparent);transition:transform .15s,background .15s}
-.mic-btn svg{width:40px;height:40px;stroke-width:1.7}
-.mic-btn:hover{transform:scale(1.03)}
-@media (prefers-color-scheme:dark){.mic-btn{color:#0b1a18}}
-.listening .mic-btn{background:#c0392b;color:#fff}
-.listening .mic-btn::before,.listening .mic-btn::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(192,57,43,.35);animation:ripple 1.8s ease-out infinite}
-.listening .mic-btn::after{animation-delay:.9s}
-@keyframes ripple{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
-.cap-status{margin-top:16px;font-weight:600;font-size:15px}
-.cap-hint{color:var(--muted);font-size:13px;text-align:center;max-width:460px;margin-top:2px}
-.bars{display:flex;align-items:center;gap:3px;height:34px;margin-top:12px}
-.bars span{width:4px;border-radius:3px;background:var(--primary);height:4px;transition:height .08s}
-.listening .bars span{background:#c0392b}
-.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;margin-top:4px}
-.ts-box{margin-top:18px}
-.ts-box label{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
-.ts-box textarea{width:100%;min-height:118px;max-height:220px;border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2);resize:vertical;outline:0;font-size:14px;line-height:1.55}
-.ts-box textarea:focus{border-color:var(--primary);background:var(--surface)}
-.msg{margin-top:12px;font-size:13px;border-radius:10px;padding:10px 12px;display:none}
-.msg.show{display:block}
-.msg.warn{background:var(--amber-soft);color:var(--amber)}
-.msg.info{background:var(--primary-soft);color:var(--primary-ink)}
-.samples{margin-top:18px}
-.samples h4{margin:0 0 8px;font-size:12.5px;font-weight:500;color:var(--muted)}
-.sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sample{text-align:left;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface)}
-.sample:hover{border-color:var(--primary);background:var(--primary-soft)}
-.sample b{display:block;font-size:13.5px;font-weight:600}
-.sample span{font-size:12px;color:var(--muted)}
-.m-f{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:16px 24px;border-top:1px solid var(--border);flex-wrap:wrap}
-.m-f .left-act{margin-right:auto;display:flex;gap:6px}
-.proc{padding:34px 10px 26px;display:none}
-.processing .proc{display:block}
-.processing .cap,.processing .ts-box,.processing .samples,.processing .m-f,.processing .msg{display:none}
-.proc ol{list-style:none;margin:0 auto;padding:0;max-width:340px;display:flex;flex-direction:column;gap:14px}
-.proc li{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:15px}
-.proc li .st{width:26px;height:26px;border-radius:50%;border:2px solid var(--border-strong);display:grid;place-items:center}
-.proc li.active{color:var(--text)}
-.proc li.active .st{border-color:var(--primary);border-top-color:transparent;animation:spin .8s linear infinite}
-.proc li.done{color:var(--text)}
-.proc li.done .st{background:var(--primary);border-color:var(--primary);color:#fff}
-.proc li .st svg{width:14px;height:14px;stroke-width:2.6}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ---------- Review drawer ---------- */
-.drawer{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(760px,100vw);background:var(--bg);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-.drawer.open{transform:none}
-.dr-h{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 24px 0}
-.dr-title{display:flex;align-items:center;gap:12px}
-.dr-title h2{margin:0;font-size:19px;font-weight:600}
-.dr-title .icon-btn{margin-left:auto}
-.dr-sum{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px;font-size:13px;color:var(--muted)}
-.dr-sum .flagc{color:var(--amber);font-weight:600}
-.tabs{display:flex;gap:4px}
-.tabs button{padding:10px 14px;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2.5px solid transparent}
-.tabs button[aria-selected="true"]{color:var(--primary-ink);border-color:var(--primary)}
-.dr-b{flex:1;overflow:auto;padding:18px 24px 30px}
-.rg{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
-.rg-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
-.rg-h h3{margin:0;font-size:15px;font-weight:600}
-.rg-h .n{font-size:12px;color:var(--muted)}
-.rg-h .btn-sm{margin-left:auto}
-.rg-empty{padding:12px 16px;color:var(--faint);font-size:13px}
-.ri{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
-.ri:last-child{border-bottom:0}
-.ri.flag{background:var(--amber-soft);box-shadow:inset 3px 0 0 var(--amber-line)}
-.ri.off{opacity:.5}
-.ri.off .ri-text{text-decoration:line-through}
-.cb{padding-top:8px}
-.cb input{width:18px;height:18px;accent-color:var(--primary);cursor:pointer}
-.ri-main{flex:1;min-width:0}
-.ri-text{width:100%;height:36px;border:1px solid transparent;border-radius:8px;padding:0 8px;margin-left:-8px;background:transparent;font-size:14.5px;font-weight:500}
-.ri-text:hover{border-color:var(--border)}
-.ri-text:focus{border-color:var(--primary);outline:0;background:var(--surface)}
-.ri-meta{display:flex;flex-direction:column;gap:4px;margin-top:2px}
-.ev{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--muted);font-style:italic}
-.ev svg{width:13px;height:13px;margin-top:3px;color:var(--primary)}
-.note{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--amber);font-weight:500}
-.note svg{width:14px;height:14px;margin-top:2px}
-.tag{display:inline-block;font-size:11.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:0 6px;color:var(--muted);font-style:normal;width:max-content}
-.miss-note{font-size:12px;color:var(--faint)}
-.ri-act{display:flex;gap:4px;align-items:center;padding-top:2px}
-.btn-confirm{height:32px;padding:0 12px;border-radius:8px;background:var(--surface);border:1.5px solid var(--amber-line);color:var(--amber);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
-.btn-confirm:hover{background:var(--amber-soft)}
-.btn-confirm svg{width:14px;height:14px}
-.ok-tag{font-size:12px;color:var(--primary-ink);display:inline-flex;align-items:center;gap:4px;font-weight:500}
-.ok-tag svg{width:13px;height:13px}
-.rm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 6px}
-.rm-grid label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted)}
-.rm-grid .wide{grid-column:1/-1}
-.rm-grid input,.rm-grid select{height:36px;border:1px solid var(--border);border-radius:8px;padding:0 8px;background:var(--surface);font-size:13.5px;color:var(--text);width:100%}
-.rm-grid input:focus,.rm-grid select:focus{border-color:var(--primary);outline:0}
-.rm-grid .miss{border-style:dashed;border-color:var(--amber-line)}
-.brand-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.brand-row .ri-text{width:auto;flex:1;min-width:160px;font-weight:600;font-size:15px}
-.vit-row{display:flex;align-items:center;gap:8px}
-.vit-row .lbl{font-weight:500;min-width:110px}
-.vit-row input{width:110px;height:34px;border:1px solid var(--border);border-radius:8px;padding:0 8px;background:var(--surface)}
-.vit-row .u{color:var(--muted);font-size:13px}
-.dr-f{background:var(--surface);border-top:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.dr-f .hint{font-size:12.5px;color:var(--amber);font-weight:500;margin-right:auto;display:flex;gap:6px;align-items:center}
-.dr-f .hint.ok{color:var(--muted);font-weight:400}
-.dr-f .hint svg{width:15px;height:15px}
-.ts-view{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;font-size:15px;line-height:1.9}
-.ts-view mark{border-radius:4px;padding:1px 2px;color:inherit}
-.hl-sym{background:var(--hl-sym)}.hl-exam{background:var(--hl-exam)}.hl-dx{background:var(--hl-dx)}.hl-med{background:var(--hl-med);font-weight:600}.hl-adv{background:var(--hl-adv)}.hl-inv{background:var(--hl-inv)}.hl-fu{background:var(--hl-fu)}.hl-vit{background:var(--hl-vit)}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.legend span{font-size:12px;border-radius:6px;padding:2px 8px}
-.ts-meta{font-size:12.5px;color:var(--muted);margin-top:12px}
-.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
-
-/* Settings */
-.eng{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.eng label{border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;display:block}
-.eng label:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
-.eng input{accent-color:var(--primary)}
-.eng b{font-size:14px}
-.eng p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
-.fgroup{margin-top:16px;display:flex;flex-direction:column;gap:6px}
-.fgroup>span{font-size:12.5px;color:var(--muted);font-weight:500}
-.fgroup input[type=text],.fgroup input[type=password],.fgroup select{height:42px;border:1px solid var(--border);border-radius:10px;padding:0 12px;background:var(--surface);outline:0}
-.fgroup input:focus,.fgroup select:focus{border-color:var(--primary)}
-.fine{font-size:12px;color:var(--muted)}
-.fine a{color:var(--primary-ink)}
-.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}
-.chk input{accent-color:var(--primary)}
-.gem-only{display:none}
-.gem .gem-only{display:block}
-
-/* Vitals modal */
-.vit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.vit-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
-.vit-grid input{height:42px;border:1px solid var(--border);border-radius:10px;padding:0 12px;background:var(--surface);outline:0;color:var(--text)}
-.vit-grid input:focus{border-color:var(--primary)}
-
-/* Rx preview */
-.rx-doc{border:1px solid var(--border);border-radius:12px;padding:24px 26px;background:var(--surface);font-size:13.5px}
-.rx-doc .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:14px}
-.rx-doc .hd b{font-size:17px}
-.rx-doc h4{margin:14px 0 4px;font-size:12.5px;color:var(--primary-ink);font-weight:600}
-.rx-doc p{margin:0}
-.rx-doc table{width:100%;border-collapse:collapse;margin-top:4px}
-.rx-doc td,.rx-doc th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}
-.rx-doc th{color:var(--muted);font-weight:500}
-.rx-sym{font-size:26px;font-weight:600;color:var(--primary);font-family:Georgia,serif;line-height:1}
-.disclaim{font-size:11.5px;color:var(--faint);margin-top:16px}
-
-/* Toast */
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:80;background:#1d2a28;color:#fff;border-radius:12px;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:14px;font-size:14px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .2s;max-width:calc(100vw - 24px)}
-.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
-.toast button{color:#8fe0d3;font-weight:600;padding:4px 8px;border-radius:6px}
-.toast button:hover{background:rgba(255,255,255,.08)}
-
-/* Responsive */
-@media (max-width:1100px){.page{grid-template-columns:1fr}.left{position:static}}
-@media (max-width:720px){
-  .top-in{padding:12px 14px;gap:10px;flex-wrap:wrap}
-  .avatar{width:42px;height:42px}
-  .top-actions .btn-ghost .lbl,.top-actions .hide-sm{display:none}
-  .page{padding:16px 12px 110px;gap:18px}
-  .right{gap:18px}
-  .sec-h{padding:14px 16px}.sec-b{padding:16px}
-  .sec-h .ic,.side .ic{width:42px;height:42px}
-  .split{grid-template-columns:1fr}.split>div+div{border-left:0;border-top:1px solid var(--border)}
-  .sample-grid{grid-template-columns:1fr}
-  .rm-grid{grid-template-columns:1fr 1fr}
-  .eng{grid-template-columns:1fr}
-  .fab{right:16px;bottom:16px;height:54px}
-  .fab .lbl{display:none}.fab{padding:0 12px}
-  .dr-b,.dr-h{padding-left:14px;padding-right:14px}
+@media (min-width: 1200px) {
+  body.panel-open .page { grid-template-columns: minmax(0,1fr) minmax(440px, .67fr) }
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{
-  body *{visibility:hidden}
-  #rx-print,#rx-print *{visibility:visible}
-  #rx-print{position:absolute;left:0;top:0;width:100%}
-  .modal{box-shadow:none;transform:none;left:0;top:0;position:absolute;max-height:none;width:100%}
+@media (max-width: 1199px) {
+  .panel-scrim { z-index: 30 }
+  body.panel-open { overflow: hidden }
+  body.panel-open .panel-scrim { display: block }
+  .vpanel { position: fixed; inset: 0 0 0 auto; width: min(480px,100%); max-height: none; z-index: 35; border-radius: 0; box-shadow: var(--overlay-shadow) }
 }
-
-/* ---------- History suggestions ---------- */
-.gap{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:12px 14px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:13.5px}
-.gap svg{margin-top:2px}
-.gap b{font-weight:600}
-.hist{border-top:1px solid var(--border);background:var(--hist-soft)}
-.hist-h{display:flex;align-items:center;gap:8px;padding:12px 16px 8px;color:var(--hist);font-weight:600;font-size:14px;flex-wrap:wrap}
-.hist-sub{font-weight:400;color:var(--muted);font-size:12.5px}
-.hist-h .btn-sm{margin-left:auto;color:var(--hist)}
-.sug{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 46px;border-top:1px dashed var(--hist-line)}
-.sug-main{flex:1;min-width:0}
-.sug-main b{font-weight:600;font-size:14.5px}
-.sug-pat{font-size:13px}
-.sug-why{font-size:12px;color:var(--muted)}
-.btn.hadd{border-color:var(--hist);color:var(--hist);background:var(--surface)}
-.btn.hadd:hover{background:var(--hist-soft)}
-.btn.hadd svg{width:15px;height:15px}
-.ri.hrow{box-shadow:inset 3px 0 0 var(--hist)}
-.htag{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--hist);font-weight:500}
-.htag svg{width:13px;height:13px;margin-top:3px}
-.rm-grid .usual{border-color:var(--hist-line);background:var(--hist-soft)}
-.usual-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--hist-soft)}
-.usual-lbl{display:inline-flex;gap:6px;align-items:center;color:var(--hist);font-weight:600;font-size:13px;margin-right:4px}
-.usual-lbl svg{width:15px;height:15px}
-.usual-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hist-line);background:var(--surface);border-radius:999px;padding:5px 12px 5px 8px;font-size:13px;font-weight:500}
-.usual-chip span{color:var(--muted);font-weight:400}
-.usual-chip svg{width:14px;height:14px;color:var(--hist)}
-.usual-chip:hover{border-color:var(--hist)}
-.usual-all{font-size:13px;font-weight:600;color:var(--hist);padding:5px 8px;border-radius:8px}
-.usual-all:hover{background:var(--surface)}
-table.med tr.h td:first-child{box-shadow:inset 3px 0 0 var(--hist)}
-.mic-tag.h{color:var(--hist)}
-.sample.wide{grid-column:1/-1;border-color:var(--hist-line);background:var(--hist-soft)}
-/* ---------- Menu + test log ---------- */
-.menu-wrap{position:relative}
-.menu{position:absolute;right:0;top:44px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;min-width:230px;z-index:40}
-.menu button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;font-size:14px;text-align:left}
-.menu button:hover{background:var(--surface-2)}
-.log-table{overflow:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px;max-height:46vh}
-.log-table:empty{display:none}
-.log-table table{border-collapse:collapse;width:100%;font-size:12.5px}
-.log-table th,.log-table td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-.log-table th{background:var(--surface-2);color:var(--muted);font-weight:500;position:sticky;top:0}
-
-/* ---------- Docked Voice Rx panel ---------- */
-.btn-outline.on{background:var(--primary-soft)}
-.vpanel{position:sticky;top:104px;align-self:start;height:calc(100vh - 124px);min-height:480px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;min-width:0}
-.vp-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--border);flex:none}
-.vp-h .ic{width:36px;height:36px;border-radius:9px;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center}
-.vp-h h2{margin:0;font-size:17px;font-weight:600}
-.vp-h .sp{margin-left:auto}
-.vview{flex:1;min-height:0;display:flex;flex-direction:column}
-.v-scroll{flex:1;min-height:0;overflow:auto;padding:16px 18px}
-.vview .m-f{padding:12px 16px;flex:none}
-.vview .m-f .left-act{margin-right:auto}
-.vpanel .mic-btn{width:88px;height:88px}
-.vpanel .mic-btn svg{width:34px;height:34px}
-.vpanel .sample-grid{grid-template-columns:1fr 1fr}
-.vpanel .eng{grid-template-columns:1fr}
-.vpanel .dr-h{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px 0;flex:none}
-.vpanel .dr-title{display:flex;align-items:center;gap:8px}
-.vpanel .dr-title h3{margin:0;font-size:15px;font-weight:600}
-.vpanel .dr-title .btn{padding:0 10px 0 6px}
-.vpanel .dr-sum{margin:8px 0 10px}
-.vpanel .dr-b{flex:1;min-height:0;overflow:auto;padding:14px 14px 24px;background:var(--bg)}
-.vpanel .dr-f{flex:none;flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px}
-.vpanel .dr-f .hint{margin:0}
-.dr-btns{display:flex;gap:8px;justify-content:flex-end}
-.vpanel .rm-grid{grid-template-columns:1fr 1fr}
-.vpanel .ri{padding:12px 12px;gap:10px}
-.vpanel .sug{padding:10px 12px 10px 14px}
-.vpanel .gap{margin:12px}
-.vpanel .vit-row .lbl{min-width:92px}
-.vpanel .vit-row input{width:90px}
-body.panel-open .page{grid-template-columns:clamp(230px,19vw,400px) minmax(0,1fr) clamp(380px,30vw,500px);gap:20px}
-body.panel-open .fab{display:none}
-@media (max-width:1200px){
-  body.panel-open .page{grid-template-columns:clamp(230px,26vw,400px) minmax(0,1fr)}
-  .vpanel{position:fixed;top:86px;right:0;bottom:0;height:auto;min-height:0;width:min(440px,100vw);border-radius:0;z-index:35;box-shadow:var(--shadow-lg)}
+@media (max-width: 767px) {
+  :root { --gutter: 12px; --top-height: 56px }
+  .top-actions > .btn, .top-actions > .engine-control { display: none }
+  .menu-wrap { display: block }
+  .intro { grid-template-columns: minmax(0,1fr); padding-block: 16px 8px }
+  .intro p { font-size: 13px }
+  .intro-actions, .steps { margin-top: 12px }
+  .consult-header, .consult-footer, .vp-h, .m-f, .dr-f, .dr-h, .v-scroll, .dr-b, .rx-col { padding-inline: 12px }
+  .rx-col { grid-template-columns: 1fr }
+  .rx-section:nth-child(odd):not(.full) { padding-right: 0 }
+  .rx-section:nth-last-child(2) { border-bottom: 1px solid var(--line) }
+  .vpanel { inset: 0; width: 100%; border: 0 }
+  .fab { position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 25; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 12px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-brand); box-shadow: var(--overlay-shadow); font-weight: 700 }
+  body.panel-open .fab { display: none }
+  .site-footer { padding-bottom: 64px }
+  .med { min-width: 600px }
 }
-@media (max-width:1100px){body.panel-open .page{grid-template-columns:1fr}}
-@media (max-width:720px){.vpanel{top:0;width:100vw;z-index:45;border:0}.vpanel .sample-grid{grid-template-columns:1fr}}
-
-body.panel-open .vr-card{display:none}
-.side .ic{flex:none}
-body.panel-open .side{padding:12px 14px;gap:12px;min-height:64px}
-body.panel-open .side .ic{width:40px;height:40px}
-body.panel-open .side h3{font-size:14px;line-height:1.35}
-body.panel-open .side .link{font-size:13.5px;padding:6px 8px}
-body.panel-open .sec-h{padding:16px 20px}
-body.panel-open .sec-b{padding:18px 20px 20px}
-
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; scroll-behavior: auto !important } }
+@media print {
+  body { color: #14141F; background: #FFFFFF }
+  body * { visibility: hidden }
+  #rx-print, #rx-print * { visibility: visible }
+  #preview { position: static; transform: none; max-height: none; width: auto; overflow: visible; border: 0; box-shadow: none }
+  #rx-print { position: absolute; top: 0; left: 0; width: 100%; color: #14141F }
+  #rx-print .rx-doc { border: 0 }
+  #rx-print .rx-table { overflow: visible }
+}
 </style>
 </head>
-<body>
-<div class="fine" style="padding:4px 14px;text-align:center;background:var(--surface-2)">Independent research prototype. Synthetic consults. Not for real patients.</div>
+<body id="top">
 <header class="top">
-  <div class="top-in">
-    <button class="back" aria-label="Back" data-act="soon"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-    <div class="avatar" aria-hidden="true">RA</div>
-    <div>
-      <div class="pt-name">Rx Capture Lab <svg class="i" style="width:15px;height:15px;color:var(--muted)" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
-      <div class="pt-meta">raj · M, 22y</div>
-    </div>
-    <div class="top-actions">
-      <button class="btn btn-outline" data-act="vtoggle" id="vr-toggle"><span data-icon="mic"></span>Voice Rx<span class="new-badge hide-sm">New</span></button>
-      <button class="btn btn-ghost" data-act="soon"><span data-icon="pen"></span><span class="lbl">Customize</span></button>
-      <button class="btn btn-primary" data-act="endvisit"><span data-icon="logout"></span>End Visit</button>
-      <div class="menu-wrap"><button class="icon-btn" aria-label="More options" data-act="menu"><span data-icon="dots"></span></button>
+  <div class="top-in wrap">
+    <a class="wordmark" href="#top" aria-label="Rx Capture Lab home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17h4l3-6 3 11 3-7 2 2 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Rx Capture Lab
+    </a>
+    <nav class="top-actions" aria-label="Project">
+      <button class="pill engine-control" data-act="settings" aria-controls="vpanel"><span class="dot"></span>Engine <b data-engine-name>On-device</b><span class="sr"> settings</span></button>
+      <button class="btn btn-ghost" data-act="testlog"><span data-icon="list"></span>Test log</button>
+      <a class="btn btn-ghost" href="#">GitHub</a>
+      <div class="menu-wrap">
+        <button class="icon-btn" aria-label="More options" aria-controls="menu" aria-expanded="false" data-act="menu"><span data-icon="dots"></span></button>
         <div class="menu" id="menu" hidden>
-          <button data-act="newpatient"><span data-icon="refresh"></span>New patient (clear Rx)</button>
+          <button data-act="settings" aria-controls="vpanel"><span data-icon="gear"></span>Engine · <b data-engine-name>On-device</b></button>
           <button data-act="testlog"><span data-icon="list"></span>Test log</button>
-          <button data-act="settings"><span data-icon="gear"></span>Voice Rx settings</button>
-        </div></div>
-    </div>
+          <a href="#">GitHub</a>
+        </div>
+      </div>
+    </nav>
   </div>
 </header>
 
-<main class="page">
-  <aside class="left">
-    <div class="card side"><span class="ic" data-icon="heart"></span><div><h3>Vitals &amp; Body Composition</h3><div class="sub" id="vitals-sub"></div></div><button class="link" data-act="vitals">View &amp; Add</button></div>
-    <div class="card side"><span class="ic" data-icon="clipboard"></span><h3>Medical History</h3><button class="link" data-act="soon">View &amp; Add</button></div>
-    <div class="card side"><span class="ic" data-icon="file"></span><h3>Private Notes</h3><button class="link" data-act="soon">View &amp; Add</button></div>
-    <div class="card side"><span class="ic" data-icon="folder"></span><h3>Medical Records</h3><button class="link" data-act="soon">View &amp; Add</button></div>
-    <div class="card vr-card">
-      <h3><span data-icon="mic"></span>Voice Rx</h3>
-      <p>Talk through the consult as you normally would. Voice Rx fills what it hears, suggests the medicines you usually prescribe for the diagnosis, and you approve every line.</p>
-      <ul class="vr-flow"><li>Speak</li><li>Review</li><li>Add to Rx</li></ul>
-      <button class="btn btn-primary" data-act="voice"><span data-icon="mic"></span>Start Voice Rx</button>
-      <div class="vr-stat" id="vr-saved" hidden></div>
-      <div class="vr-stat" id="vr-stat">Engine: <b id="eng-label">On-device (free)</b> · <button class="btn-ghost" style="font-weight:600;color:var(--primary-ink);font-size:12.5px" data-act="settings">Change</button></div>
+<div class="disclaimer-bar" id="disclaimer-bar">
+  <div class="wrap disclaimer-in">
+    <span>Independent research prototype · Synthetic consults only · Not for real patients</span>
+    <button class="icon-btn" data-act="dismiss-disclaimer" aria-label="Dismiss research disclaimer"><span data-icon="x"></span></button>
+  </div>
+</div>
+
+<section class="intro wrap" aria-labelledby="intro-title">
+  <div class="intro-copy">
+    <h1 id="intro-title">Speak the consult. Review every line. Done.</h1>
+    <p>An AI scribe experiment for Indian OPDs: captures Hinglish consults, drafts the prescription, and flags anything it isn't sure about.</p>
+  </div>
+  <div class="intro-actions">
+    <button class="btn btn-primary" data-act="try-sample" aria-controls="vpanel"><span data-icon="sparkle"></span>Try a sample consult</button>
+    <button class="btn btn-outline" data-act="record-own" aria-controls="vpanel"><span data-icon="mic"></span>Record your own</button>
+  </div>
+  <ol class="steps" aria-label="How it works">
+    <li><span data-icon="mic"></span>Speak</li>
+    <li><span data-icon="list"></span>Review</li>
+    <li><span data-icon="check"></span>Add to Rx</li>
+  </ol>
+</section>
+
+<main class="page wrap">
+  <section class="consult" aria-labelledby="consult-title">
+    <div class="consult-header">
+      <div class="patient"><h2 id="consult-title">Consult</h2><span class="pill">Demo patient · M, 34 · Synthetic</span></div>
+      <div class="consult-actions">
+        <button class="btn btn-outline" data-act="vitals"><span data-icon="plus"></span>Vitals</button>
+        <button class="btn btn-ghost" data-act="newpatient">New patient</button>
+      </div>
+      <div class="vitals-chips" id="vitals-sub" aria-label="Recorded vitals"></div>
     </div>
-  </aside>
-  <div class="right" id="rx-col"></div>
-  <aside class="vpanel" id="vpanel" aria-label="Voice Rx" hidden>
+    <div class="rx-col" id="rx-col"></div>
+    <div class="consult-footer">
+      <div class="vr-stat" id="vr-saved" hidden></div>
+      <button class="btn btn-primary" data-act="endvisit"><span data-icon="file"></span>Finish &amp; preview Rx</button>
+    </div>
+  </section>
+  <div class="panel-scrim" data-act="close-panel" aria-hidden="true"></div>
+  <aside class="vpanel" id="vpanel" aria-labelledby="voice-title" hidden>
     <div class="vp-h">
-      <span class="ic" data-icon="mic"></span><h2>Voice Rx</h2><span class="pill" id="eng-pill"><span class="dot"></span>On-device</span>
+      <span class="ic" data-icon="mic"></span><h2 id="voice-title">Voice Rx</h2><span class="pill" id="eng-pill"><span class="dot"></span>On-device</span>
       <span class="sp"></span>
       <button class="icon-btn" aria-label="Voice Rx settings" title="Settings" data-act="settings"><span data-icon="gear"></span></button>
       <button class="icon-btn" aria-label="Close Voice Rx" title="Close panel" data-act="close-panel"><span data-icon="x"></span></button>
@@ -495,26 +482,27 @@ body.panel-open .sec-b{padding:18px 20px 20px}
 
     <section class="vview" id="voice">
       <div class="v-scroll">
-    <div class="cap">
-      <button class="mic-btn" id="mic-btn" aria-label="Start recording"><span data-icon="mic"></span></button>
-      <div class="cap-status" id="cap-status">Tap to start listening</div>
-      <div class="cap-hint" id="cap-hint">Speak naturally in Hindi, English or Hinglish. Say each medicine's name, dose, how often and for how long, e.g. “Dolo 650, din mein teen baar, paanch din”.</div>
-      <div class="bars" id="bars" aria-hidden="true"></div>
-      <div class="timer"><span id="timer">00:00</span> <span id="remaining" class="fine" hidden></span></div>
-    </div>
-    <div class="msg" id="voice-msg" role="status"></div>
-    <div class="ts-box">
-      <label for="ts"><span>Transcript</span><span id="ts-mode">You can also type or paste a consult here</span></label>
-      <textarea id="ts" placeholder="Live transcript appears here as you speak…"></textarea>
-    </div>
-    <div class="samples">
-      <h4>No mic handy? Play a sample consult</h4>
-      <div class="sample-grid" id="sample-grid"></div>
-    </div>
-    <div class="proc" aria-live="polite">
-      <ol id="proc-steps"></ol>
-    </div>
-  
+        <div class="cap">
+          <button class="mic-btn" id="mic-btn" aria-label="Start recording"><span data-icon="mic"></span></button>
+          <div class="cap-copy">
+            <div class="cap-status" id="cap-status">Tap to start listening</div>
+            <div class="cap-hint">Speak in Hindi, English or Hinglish.</div>
+          </div>
+          <div class="timer"><span id="timer">00:00</span> <span id="remaining" class="fine" hidden></span></div>
+          <div class="bars" id="bars" aria-hidden="true"></div>
+        </div>
+        <div class="msg" id="voice-msg" role="status"></div>
+        <div class="samples">
+          <h3>Sample consults</h3>
+          <div class="sample-grid" id="sample-grid"></div>
+        </div>
+        <div class="ts-box">
+          <label for="ts"><span>Transcript</span><span id="ts-mode">You can also type or paste a consult here</span></label>
+          <textarea id="ts" placeholder="Live transcript appears here as you speak…"></textarea>
+        </div>
+        <div class="proc" aria-live="polite">
+          <ol id="proc-steps"></ol>
+        </div>
       </div>
       <div class="m-f">
         <div class="left-act"><button class="btn btn-ghost btn-sm" id="upload-btn"><span data-icon="upload"></span>Upload audio</button><input type="file" id="upload" accept="audio/*" class="sr"></div>
@@ -525,8 +513,14 @@ body.panel-open .sec-b{padding:18px 20px 20px}
 
     <section class="vview" id="review" hidden>
       <div class="dr-h">
-        <div class="dr-title"><button class="btn btn-ghost btn-sm" data-act="close-review" title="Discard and go back"><span data-icon="back"></span>Back</button><h3>Review before adding</h3></div>
+        <div class="dr-title"><button class="btn btn-ghost btn-sm" data-act="close-review" title="Discard and go back"><span data-icon="back"></span>Back</button><h3 id="review-title" tabindex="-1">Review before adding</h3></div>
+        <div class="run-metrics" id="run-metrics" aria-label="Run metrics"></div>
         <div class="dr-sum" id="dr-sum"></div>
+        <div class="status-legend">
+          <span><b aria-hidden="true">●</b> Heard</span>
+          <span><b aria-hidden="true">●</b> From your usual</span>
+          <span><b aria-hidden="true">●</b> Needs confirmation</span>
+        </div>
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="rx">Suggested Rx</button><button role="tab" aria-selected="false" data-tab="ts">What was heard</button></div>
       </div>
       <div class="dr-b" id="review-body"></div>
@@ -538,23 +532,23 @@ body.panel-open .sec-b{padding:18px 20px 20px}
 
     <section class="vview" id="settings" hidden>
       <div class="v-scroll">
-        <div class="dr-title" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" data-act="close-settings"><span data-icon="back"></span>Back</button><h3>Settings</h3></div>
+        <div class="dr-title"><button class="btn btn-ghost btn-sm" data-act="close-settings"><span data-icon="back"></span>Back</button><h3 id="settings-title" tabindex="-1">Settings</h3></div>
         <div id="set-body">
     <div class="eng">
       <label><input type="radio" name="engine" value="browser"> <b>On-device (free)</b><p>Browser speech-to-text plus a built-in Hinglish Rx parser. No key needed. Best in Chrome or Edge.</p></label>
       <label><input type="radio" name="engine" value="gemini"> <b>Gemini (free tier)</b><p>Sends the audio to Google Gemini, which transcribes and structures it. Better with natural, messy speech.</p></label>
     </div>
-    <div class="fgroup"><span>Speech language (live transcript)</span>
+    <label class="fgroup"><span>Speech language (live transcript)</span>
       <select id="set-lang"><option value="en-IN">English (India), best for Hinglish in Roman script</option><option value="hi-IN">Hindi (India)</option></select>
-    </div>
+    </label>
     <p class="fine" id="server-key-status" hidden>Server key active</p>
     <div class="gem-only">
       <div class="fgroup"><span id="set-key-label">Use your own Gemini key (optional)</span><input type="password" id="set-key" aria-labelledby="set-key-label" placeholder="Paste your free key" autocomplete="off">
         <div class="fine">Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Your key is kept for this browser session and sent through this app to Google.</div></div>
-      <div class="fgroup"><span>Model</span><input type="text" id="set-model" list="dl-models">
+      <div class="fgroup"><label for="set-model">Model</label><input type="text" id="set-model" list="dl-models">
         <datalist id="dl-models"></datalist>
         <div class="fine">Choose a model enabled for this app.</div></div>
-      <div style="margin-top:12px"><button class="btn btn-outline btn-sm" id="test-key">Test connection</button> <span class="fine" id="test-out"></span></div>
+      <div class="fgroup"><button class="btn btn-outline btn-sm" id="test-key">Test connection</button> <span class="fine" id="test-out"></span></div>
     </div>
   
         </div>
@@ -564,22 +558,26 @@ body.panel-open .sec-b{padding:18px 20px 20px}
   </aside>
 </main>
 
-<button class="fab" data-act="voice" aria-label="Start Voice Rx"><span class="ring" data-icon="mic"></span><span class="lbl">Voice Rx</span></button>
+<footer class="site-footer wrap">
+  <p>Built by Udit as an independent research project · Synthetic data · Not for clinical use · <a href="#">GitHub</a></p>
+</footer>
+
+<button class="fab" data-act="voice" aria-controls="vpanel"><span data-icon="mic"></span>Voice Rx</button>
 
 <div class="scrim" id="scrim"></div>
 
 <!-- Vitals -->
 <section class="modal" id="vitals" role="dialog" aria-modal="true" aria-labelledby="vit-title">
-  <div class="m-h"><h2 id="vit-title">Vitals &amp; Body Composition</h2><button class="icon-btn" aria-label="Close" data-act="close-vitals"><span data-icon="x"></span></button></div>
+  <div class="m-h"><h2 id="vit-title">Vitals</h2><button class="icon-btn" aria-label="Close" data-act="close-vitals"><span data-icon="x"></span></button></div>
   <div class="m-b"><div class="vit-grid" id="vit-grid"></div></div>
   <div class="m-f"><button class="btn btn-ghost" data-act="close-vitals">Cancel</button><button class="btn btn-primary" id="vit-save">Save vitals</button></div>
 </section>
 
 <!-- Test log -->
-<section class="modal" id="testlog" role="dialog" aria-modal="true" aria-labelledby="log-title" style="width:min(960px,calc(100vw - 24px))">
+<section class="modal" id="testlog" role="dialog" aria-modal="true" aria-labelledby="log-title">
   <div class="m-h"><h2 id="log-title">Test log</h2><button class="icon-btn" aria-label="Close" data-act="close-log"><span data-icon="x"></span></button></div>
   <div class="m-b">
-    <div class="fgroup" style="margin-top:0"><span>Tester name (saved with each new session)</span><input type="text" id="tester" placeholder="e.g. Dr. Mehta"></div>
+    <label class="fgroup"><span>Tester name (saved with each new session)</span><input type="text" id="tester" placeholder="e.g. Dr. Mehta"></label>
     <p class="fine" id="log-count" style="margin:14px 0 0"></p>
     <div class="log-table" id="log-table"></div>
     <p class="fine" style="margin-top:10px">Saved in this browser only. Download the CSV after each round of testing.</p>
@@ -588,7 +586,7 @@ body.panel-open .sec-b{padding:18px 20px 20px}
 </section>
 
 <!-- Rx preview -->
-<section class="modal" id="preview" role="dialog" aria-modal="true" aria-labelledby="pv-title" style="width:min(760px,calc(100vw - 24px))">
+<section class="modal" id="preview" role="dialog" aria-modal="true" aria-labelledby="pv-title">
   <div class="m-h"><h2 id="pv-title">Prescription preview</h2><button class="icon-btn" aria-label="Close" data-act="close-preview"><span data-icon="x"></span></button></div>
   <div class="m-b"><div id="rx-print"></div></div>
   <div class="m-f"><button class="btn btn-ghost" data-act="close-preview">Keep editing</button><button class="btn btn-outline" data-act="print">Print</button><button class="btn btn-primary" data-act="finish">End visit</button></div>
@@ -982,12 +980,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hydrateIcons = (root = document) => $$('[data-icon]', root).forEach(el => { el.innerHTML = icon(el.dataset.icon); el.removeAttribute('data-icon'); });
 
 const SECS = [
-  { k:'symptoms', t:'Symptoms', ph:'Search Symptoms', ic:'symptom', hl:'sym' },
-  { k:'examinations', t:'Examinations', ph:'Search Examinations', ic:'exam', hl:'exam' },
-  { k:'diagnosis', t:'Diagnosis', ph:'Search and add more Diagnosis', ic:'dx', hl:'dx' },
-  { k:'medications', t:'Medications', ph:'Search Medications', ic:'med', hl:'med' },
-  { k:'advices', t:'Advices', ph:'Search Advices', ic:'adv', hl:'adv' },
-  { k:'investigations', t:'Investigation', ph:'Search and add more Investigation', ic:'inv', hl:'inv' },
+  { k:'symptoms', t:'Symptoms', ph:'Search symptoms', ic:'symptom', hl:'sym' },
+  { k:'examinations', t:'Examinations', ph:'Search examinations', ic:'exam', hl:'exam' },
+  { k:'diagnosis', t:'Diagnosis', ph:'Search diagnoses', ic:'dx', hl:'dx' },
+  { k:'medications', t:'Medications', ph:'Search medications', ic:'med', hl:'med' },
+  { k:'advices', t:'Advice', ph:'Search advice', ic:'adv', hl:'adv' },
+  { k:'investigations', t:'Investigations', ph:'Search investigations', ic:'inv', hl:'inv' },
 ];
 const LIST_KEYS = ['symptoms', 'examinations', 'diagnosis', 'advices', 'investigations'];
 const FREQS = [['', 'Select'], ['OD', 'OD (1/day)'], ['BD', 'BD (2/day)'], ['TDS', 'TDS (3/day)'], ['QID', 'QID (4/day)'], ['HS', 'HS (bedtime)'], ['SOS', 'SOS (if needed)']];
@@ -1087,28 +1085,23 @@ function toast(msg, action, fn, ms = 4200) {
 function buildPage() {
   const col = $('#rx-col');
   col.innerHTML = SECS.map(s => `
-    <section class="card" id="sec-${s.k}">
-      <header class="sec-h"><span class="ic">${icon(s.ic)}</span><h2>${s.t} <span class="count" id="count-${s.k}" hidden></span></h2><button class="icon-btn" aria-label="${s.t} options" data-act="soon">${icon('dots')}</button></header>
-      <div class="sec-b">
-        <label class="search">${icon('search')}<input data-sec="${s.k}" list="dl-${s.k}" placeholder="${s.ph}" aria-label="${s.ph}" autocomplete="off"><kbd>Enter</kbd></label>
-        ${s.k === 'medications' ? '<div id="usual-strip"></div><div class="med-wrap" id="med-wrap"></div>' : `<div class="chips" id="list-${s.k}"></div>`}
+    <section class="rx-section ${['diagnosis','medications'].includes(s.k) ? 'full' : ''}" id="sec-${s.k}">
+      <header class="sec-h"><span class="ic">${icon(s.ic)}</span><h3>${s.t} <span class="count" id="count-${s.k}" hidden></span></h3></header>
+      <div class="search">
+        ${icon('search')}<input data-sec="${s.k}" list="dl-${s.k}" placeholder="${s.ph}" aria-label="${s.ph}" autocomplete="off">
+        <button class="icon-btn" data-act="add-manual" aria-label="Add to ${s.t.toLowerCase()}">${icon('plus')}</button>
       </div>
+      ${s.k === 'medications' ? '<div id="usual-strip"></div><div class="med-wrap" id="med-wrap"></div>' : `<div class="chips" id="list-${s.k}"></div>`}
     </section>`).join('') + `
-    <section class="card split">
-      <div>
-        <header class="sec-h"><span class="ic">${icon('cal')}</span><h2>Follow-up</h2><button class="icon-btn" aria-label="Follow-up options" data-act="soon">${icon('dots')}</button></header>
-        <div class="sec-b">
-          <div class="fu-input"><span class="mic-tag" id="fu-mic" hidden title="Filled by Voice Rx">${icon('mic')}</span><input id="fu" placeholder="e.g. 3 Days" aria-label="Follow-up">${icon('cal')}</div>
-          <div class="quick"><button data-fu="2 days">2 Days</button><button data-fu="2 weeks">2 Weeks</button><button data-fu="2 months">2 Months</button></div>
-        </div>
-      </div>
-      <div>
-        <header class="sec-h"><span class="ic">${icon('notes')}</span><h2>Additional Notes</h2><button class="icon-btn" aria-label="Notes options" data-act="soon">${icon('dots')}</button></header>
-        <div class="sec-b notes"><textarea id="notes" maxlength="150" placeholder="Enter any specific note here" aria-label="Additional notes"></textarea><span class="ct" id="notes-ct">0/150</span></div>
-      </div>
+    <section class="rx-section">
+      <header class="sec-h"><span class="ic">${icon('cal')}</span><h3>Follow-up</h3></header>
+      <div class="fu-input"><span class="mic-tag" id="fu-mic" hidden title="Filled by Voice Rx">${icon('mic')}</span><input id="fu" placeholder="e.g. 3 days" aria-label="Follow-up"></div>
+      <div class="quick"><button class="btn btn-outline btn-sm" data-fu="2 days">2 days</button><button class="btn btn-outline btn-sm" data-fu="2 weeks">2 weeks</button><button class="btn btn-outline btn-sm" data-fu="2 months">2 months</button></div>
     </section>
-    <section class="card"><button class="custom" data-act="soon">${icon('plus')} Add Custom Module</button></section>
-    <div class="mod-count">(0/15 modules added)</div>`;
+    <section class="rx-section">
+      <header class="sec-h"><span class="ic">${icon('notes')}</span><h3>Notes</h3></header>
+      <div class="notes"><textarea id="notes" maxlength="150" placeholder="Add a note" aria-label="Notes"></textarea><span class="ct" id="notes-ct">0/150</span></div>
+    </section>`;
   for (const k of Object.keys(RX.lists)) $('#dl-' + k).innerHTML = RX.lists[k].map(v => `<option value="${esc(v)}">`).join('');
 }
 
@@ -1116,7 +1109,7 @@ function chipHTML(k, it, fresh) {
   return `<span class="chip ${it.source === 'voice' ? 'v' : ''} ${fresh ? 'flash' : ''}" data-sec="${k}" data-id="${it.id}">
     ${it.source === 'voice' ? `<span class="mic-dot" title="Added by Voice Rx">${icon('mic')}</span>` : ''}
     <span class="chip-t" title="Double-click to edit">${esc(it.text)}</span>
-    <button data-act="rm" aria-label="Remove ${esc(it.text)}">${icon('x')}</button></span>`;
+    <button class="icon-btn" data-act="rm" aria-label="Remove ${esc(it.text)}">${icon('x')}</button></span>`;
 }
 function selectHTML(field, opts, val) {
   return `<select data-mf="${field}" aria-label="${field}">${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o || 'Select']; return `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
@@ -1148,8 +1141,13 @@ function renderRx(fresh = new Set()) {
   $('#fu').value = S.rx.followup.text;
   $('#fu-mic').hidden = S.rx.followup.source !== 'voice';
   $('#notes').value = S.rx.notes; $('#notes-ct').textContent = `${S.rx.notes.length}/150`;
-  const v = Object.entries(S.rx.vitals).filter(([, x]) => x.value);
-  $('#vitals-sub').textContent = v.map(([k, x]) => `${x.label} ${x.value}${x.unit === '%' || x.unit === '°F' ? x.unit : ' ' + x.unit}`).join(' · ');
+  $('#vitals-sub').innerHTML = VITALS.map(([key, label]) => {
+    const v = S.rx.vitals[key];
+    if (!v?.value) return '';
+    const name = { temp:'Temp', sugar:'Sugar' }[key] || label;
+    const unit = v.unit === '%' || v.unit === '°F' ? v.unit : ' ' + v.unit;
+    return `<span class="pill ${v.source === 'voice' ? 'v' : ''}">${esc(name)} <b>${esc(v.value + unit)}</b></span>`;
+  }).join('');
   if (fresh.size) setTimeout(() => $$('.flash').forEach(e => e.classList.remove('flash')), 2600);
 }
 
@@ -1180,20 +1178,43 @@ function addFromHistory(dx, brands) {
 document.addEventListener('keydown', e => {
   const t = e.target;
   if (e.key === 'Enter' && t.matches('input[data-sec]')) { e.preventDefault(); addManual(t.dataset.sec, t.value); t.value = ''; }
-  if (e.key === 'Escape') closeTop();
+  if (e.key === 'Escape') {
+    if (stack.length) closeTop();
+    else if (!$('#menu').hidden) { setMenu(false); $('[data-act=menu]').focus(); }
+    else if (!$('#vpanel').hidden && $('#vpanel').contains(t)) hidePanel();
+  }
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
   if (a === 'rm') { const c = b.closest('.chip'); S.rx[c.dataset.sec] = S.rx[c.dataset.sec].filter(x => x.id !== c.dataset.id); renderRx(); }
   else if (a === 'rm-med') { const id = b.closest('tr').dataset.id; S.rx.medications = S.rx.medications.filter(x => x.id !== id); renderRx(); }
-  else if (a === 'voice') openVoice();
-  else if (a === 'vtoggle') togglePanel();
+  else if (a === 'add-manual') {
+    const input = b.closest('.search').querySelector('input');
+    addManual(input.dataset.sec, input.value); input.value = ''; input.focus();
+  }
+  else if (a === 'voice' || a === 'try-sample' || a === 'record-own') {
+    if ($('#vpanel').hidden) panelOpener = b;
+    openVoice();
+    const target = curView === 'review' ? '#review-title' : a === 'try-sample' ? '[data-sample]' : '#mic-btn';
+    $(target).focus();
+  }
   else if (a === 'close-panel') hidePanel();
+  else if (a === 'dismiss-disclaimer') {
+    $('#disclaimer-bar').hidden = true;
+    try { sessionStorage.setItem('rx-disclaimer-dismissed', '1'); } catch (e) {}
+    $('[data-act=try-sample]').focus({ preventScroll:true });
+  }
   else if (a === 'clear-voice') { if (R.state === 'listening') stopListening(false); $('#ts').value = ''; voiceMsg(''); $('#timer').textContent = '00:00'; }
   else if (a === 'close-review') closeReview();
-  else if (a === 'settings') { $('#menu').hidden = true; openSettings(); }
-  else if (a === 'close-settings') showView(prevView);
+  else if (a === 'settings') {
+    if ($('#vpanel').hidden) panelOpener = b.closest('#menu') ? $('[data-act=menu]') : b;
+    setMenu(false); openSettings(); $('#settings-title').focus();
+  }
+  else if (a === 'close-settings') {
+    showView(prevView);
+    $('#vpanel [data-act=settings]').focus({ preventScroll:true });
+  }
   else if (a === 'vitals') openVitals();
   else if (a === 'close-vitals') closeModal('#vitals');
   else if (a === 'endvisit') openPreview();
@@ -1206,15 +1227,20 @@ document.addEventListener('click', e => {
   }
   else if (a === 'usual-add') addFromHistory(b.dataset.dx, [b.dataset.brand]);
   else if (a === 'usual-all') addFromHistory(b.dataset.dx, usualMeds(b.dataset.dx, new Set(S.rx.medications.map(m => m.brand.toLowerCase()))).map(m => m.brand));
-  else if (a === 'menu') { e.stopPropagation(); $('#menu').hidden = !$('#menu').hidden; }
-  else if (a === 'newpatient') { $('#menu').hidden = true; const prev = S.rx; S.rx = blankRx(); renderRx(); toast('Rx cleared for the next patient', 'Undo', () => { S.rx = prev; renderRx(); }); }
-  else if (a === 'testlog') { $('#menu').hidden = true; openLog(); }
+  else if (a === 'menu') setMenu($('#menu').hidden);
+  else if (a === 'newpatient') { const prev = S.rx; S.rx = blankRx(); renderRx(); toast('Rx cleared for the next patient', 'Undo', () => { S.rx = prev; renderRx(); }); }
+  else if (a === 'testlog') openLog();
   else if (a === 'close-log') closeModal('#testlog');
   else if (a === 'csv') downloadCSV();
   else if (a === 'clearlog') { if (confirm('Delete all test sessions from this browser?')) { S.log = []; saveLog(); renderLog(); } }
-  else if (a === 'soon') toast('Not part of this prototype');
 });
-document.addEventListener('click', e => { const m = $('#menu'); if (!m.hidden && !e.target.closest('.menu-wrap')) m.hidden = true; });
+function setMenu(open) {
+  $('#menu').hidden = !open;
+  $('[data-act=menu]').setAttribute('aria-expanded', open);
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.menu-wrap') || e.target.closest('#menu a')) setMenu(false);
+});
 function learnFromVisit() {
   const dxs = [...new Set(S.rx.diagnosis.map(x => historyFor(x.text)).filter(Boolean))];
   for (const dx of dxs) {
@@ -1250,8 +1276,42 @@ document.addEventListener('click', e => {
 
 /* ---------------- Overlay helpers ---------------- */
 const stack = [];
-function openModal(sel) { $(sel).classList.add('open'); $('#scrim').classList.add('open'); if (!stack.includes(sel)) stack.push(sel); }
-function closeModal(sel) { $(sel).classList.remove('open'); const i = stack.indexOf(sel); if (i > -1) stack.splice(i, 1); if (!stack.length) $('#scrim').classList.remove('open'); }
+const compactPanel = matchMedia('(max-width: 1199px)');
+let panelOpener;
+const modalOpeners = new Map();
+function syncOverlay() {
+  const panel = $('#vpanel');
+  const overlay = compactPanel.matches && !panel.hidden;
+  const modal = stack.at(-1);
+  panel.setAttribute('role', overlay ? 'dialog' : 'complementary');
+  if (overlay) panel.setAttribute('aria-modal', 'true');
+  else panel.removeAttribute('aria-modal');
+  $$('.top, .intro, .disclaimer-bar, .consult, .site-footer, .fab').forEach(el => el.inert = Boolean(modal || overlay));
+  panel.inert = Boolean(modal);
+  $$('.modal').forEach(el => el.inert = Boolean(modal && '#' + el.id !== modal));
+}
+compactPanel.addEventListener('change', syncOverlay);
+function openModal(sel) {
+  if (!stack.includes(sel)) {
+    const opener = document.activeElement;
+    modalOpeners.set(sel, opener.closest('#menu') ? $('[data-act=menu]') : opener);
+    stack.push(sel);
+  }
+  setMenu(false);
+  $(sel).classList.add('open');
+  $('#scrim').classList.add('open');
+  syncOverlay();
+  $(sel).querySelector('button')?.focus();
+}
+function closeModal(sel) {
+  $(sel).classList.remove('open');
+  const i = stack.indexOf(sel);
+  if (i > -1) stack.splice(i, 1);
+  if (!stack.length) $('#scrim').classList.remove('open');
+  syncOverlay();
+  modalOpeners.get(sel)?.focus({ preventScroll:true });
+  modalOpeners.delete(sel);
+}
 function closeTop() {
   const top = stack[stack.length - 1]; if (!top) return;
   closeModal(top);
@@ -1261,9 +1321,10 @@ $('#scrim').addEventListener('click', closeTop);
 /* ---------------- Settings ---------------- */
 function syncEngineUI() {
   const g = S.settings.engine === 'gemini';
-  const label = g ? (geminiAvailable() ? 'Gemini (free tier)' : 'Gemini, key missing') : 'On-device (free)';
-  $('#eng-label').textContent = label;
-  $('#eng-pill').innerHTML = `<span class="dot" style="${g && !geminiAvailable() ? 'background:var(--amber)' : ''}"></span>${g ? 'Gemini' : 'On-device'}`;
+  const label = g ? 'Gemini' : 'On-device';
+  $$('[data-engine-name]').forEach(el => el.textContent = label);
+  $('#eng-pill').innerHTML = `<span class="dot"></span>${label}`;
+  $$('.engine-control, #eng-pill').forEach(el => el.classList.toggle('engine-missing', g && !geminiAvailable()));
   $('#upload-btn').hidden = !g;
   $('#server-key-status').hidden = !CONFIG.available;
 }
@@ -1347,13 +1408,17 @@ function showView(v) {
   curView = v;
   const p = $('#vpanel'); p.hidden = false;
   $$('.vview', p).forEach(s => s.hidden = s.id !== v);
-  document.body.classList.add('panel-open'); $('#vr-toggle').classList.add('on');
+  document.body.classList.add('panel-open');
+  syncOverlay();
 }
 function hidePanel() {
   if (R.state === 'listening') stopListening(false);
-  $('#vpanel').hidden = true; document.body.classList.remove('panel-open'); $('#vr-toggle').classList.remove('on');
+  $('#vpanel').hidden = true; document.body.classList.remove('panel-open');
+  syncOverlay();
+  const opener = panelOpener?.getClientRects().length ? panelOpener : $('[data-act=try-sample]');
+  opener.focus({ preventScroll:true });
+  panelOpener = null;
 }
-function togglePanel() { $('#vpanel').hidden ? openVoice() : hidePanel(); }
 function openVoice() {
   if (curView === 'review' && S.draft && !S.draft.logged) { showView('review'); return; }
   if (R.state !== 'listening' && R.state !== 'processing') {
@@ -1627,7 +1692,7 @@ function evHTML(it) {
   const parts = [];
   if (it.evidence) parts.push(`<span class="ev">${icon('quote')}<span>“${esc(it.evidence)}”</span></span>`);
   if (it.note && !it.confirmed) parts.push(`<span class="note">${icon('alert')}<span>${esc(it.note)}</span></span>`);
-  if (it.source === 'history') parts.push(`<span class="htag">${icon('history')}Not heard. Added from your usual for ${esc(it.dx)}</span>`);
+  if (it.source === 'history') parts.push(`<span class="htag">${icon('history')}Not heard. From your usual for ${esc(it.dx)}</span>`);
   const filled = Object.keys(it.filled || {});
   if (filled.length) parts.push(`<span class="htag">${icon('history')}Not heard: ${filled.map(f => `${f} (${esc(it[f])})`).join(', ')}. Filled from your usual, so check it.</span>`);
   if (it.dup) parts.push('<span class="tag">Already in Rx, unticked</span>');
@@ -1679,7 +1744,7 @@ function renderReview() {
     for (const sp of spans) { if (sp.s < pos) continue; html += esc(d.transcript.slice(pos, sp.s)) + `<mark class="hl-${sp.cls}">${esc(d.transcript.slice(sp.s, sp.e))}</mark>`; pos = sp.e; }
     html += esc(d.transcript.slice(pos));
     body.innerHTML = `<div class="legend"><span class="hl-sym">Symptoms</span><span class="hl-exam">Examinations</span><span class="hl-dx">Diagnosis</span><span class="hl-med">Medicines</span><span class="hl-adv">Advice</span><span class="hl-inv">Investigations</span><span class="hl-fu">Follow-up</span><span class="hl-vit">Vitals</span></div>
-      <div class="ts-view">${html || '<span style="color:var(--faint)">No transcript available.</span>'}</div>
+      <div class="ts-view">${html || '<span style="color:var(--muted)">No transcript available.</span>'}</div>
       <div class="ts-meta">Processed by ${esc(d.meta.engine)} in ${(d.meta.ms / 1000).toFixed(1)}s. Highlighted words are what each suggestion is based on.</div>`;
   } else {
     const total = allItems(d).length;
@@ -1711,7 +1776,13 @@ function renderReview() {
 function updateReviewChrome() {
   const d = S.draft, inc = allItems(d).filter(i => i.include).length, un = unresolved(d).length, flagged = allItems(d).filter(i => i.conf === 'confirm').length;
   const fromHist = d.medications.filter(m => m.source === 'history').length;
-  $('#dr-sum').innerHTML = `<span>${allItems(d).length - fromHist} heard by ${esc(d.meta.engine)}</span>${fromHist ? `<span style="color:var(--hist);font-weight:600">${fromHist} added from your usual</span>` : ''}${d.suggested.length ? `<span style="color:var(--hist)">${d.suggested.length} more in your usual</span>` : ''}${flagged ? `<span class="flagc">${flagged} need${flagged === 1 ? 's' : ''} your confirmation</span>` : ''}`;
+  const { model, latency_ms, tokens_in, tokens_out, ms } = d.meta;
+  const seconds = ((latency_ms ?? ms) / 1000).toFixed(1) + ' s';
+  const tokens = n => n == null ? '—' : n.toLocaleString('en-IN');
+  $('#run-metrics').textContent = model
+    ? `Gemini · ${model} · ${seconds} · ${tokens(tokens_in)} → ${tokens(tokens_out)} tokens · ₹0.00 (free tier)`
+    : `on-device · local parser · ${seconds} · ₹0`;
+  $('#dr-sum').innerHTML = `<span>${allItems(d).length - fromHist} heard by ${esc(d.meta.engine)}</span>${fromHist ? `<span style="color:var(--usual-ink);font-weight:600">${fromHist} added from your usual</span>` : ''}${d.suggested.length ? `<span style="color:var(--usual-ink)">${d.suggested.length} more in your usual</span>` : ''}${flagged ? `<span class="flagc">${flagged} · Needs your confirmation</span>` : ''}`;
   const btn = $('#apply-btn'), hint = $('#dr-hint');
   btn.disabled = !inc || un > 0;
   btn.textContent = inc ? `Add ${inc} item${inc === 1 ? '' : 's'} to Rx` : 'Add to Rx';
@@ -1766,7 +1837,18 @@ $('#review-body').addEventListener('input', e => {
 });
 $$('[data-tab]').forEach(t => t.addEventListener('click', () => { reviewTab = t.dataset.tab; renderReview(); }));
 const sig = i => JSON.stringify([i.text, i.brand, i.strength, i.frequency, i.timing, i.duration, i.value, i.instructions]);
-function openReview() { const d = S.draft; d.openedAt = Date.now(); d.orig = {}; allItems(d).forEach(i => d.orig[i.id] = sig(i)); reviewTab = 'rx'; renderReview(); showView('review'); $('#review-body').scrollTop = 0; }
+function openReview() {
+  const d = S.draft;
+  d.openedAt = Date.now(); d.orig = {};
+  allItems(d).forEach(i => d.orig[i.id] = sig(i));
+  reviewTab = 'rx';
+  renderReview();
+  showView('review');
+  $('#review-body').scrollTop = 0;
+  if (document.activeElement === document.body || $('#vpanel').contains(document.activeElement)) {
+    $('#review-title').focus({ preventScroll:true });
+  }
+}
 function logSession(outcome) {
   const d = S.draft; if (!d || d.logged) return; d.logged = true;
   const items = allItems(d), orig = items.filter(i => d.orig[i.id]);
@@ -1783,7 +1865,12 @@ function logSession(outcome) {
   });
   saveLog();
 }
-function closeReview() { logSession('Discarded'); $('#ts').value = ''; voiceMsg(''); $('#timer').textContent = '00:00'; showView('voice'); }
+function closeReview() {
+  logSession('Discarded');
+  $('#ts').value = ''; voiceMsg(''); $('#timer').textContent = '00:00';
+  showView('voice');
+  $('#mic-btn').focus({ preventScroll:true });
+}
 
 $('#apply-btn').addEventListener('click', () => {
   const d = S.draft; if (unresolved(d).length) return;
@@ -1828,11 +1915,11 @@ function openPreview() {
   const vit = Object.values(r.vitals).filter(v => v.value);
   const fl = Object.fromEntries(FREQS);
   $('#rx-print').innerHTML = `<div class="rx-doc">
-    <div class="hd"><div><b>Dr. Demo Physician</b><br><span style="color:var(--muted)">MBBS, MD · Demo Clinic</span></div><div style="text-align:right">${today}<br><b>raj</b>, M, 22y</div></div>
+    <div class="hd"><div><b>Dr. Demo Physician</b><br><span style="color:var(--muted)">MBBS, MD · Demo Clinic</span></div><div style="text-align:right">${today}<br><b>Demo patient</b> · M, 34 · Synthetic</div></div>
     ${vit.length ? `<h4>Vitals</h4><p>${vit.map(v => `${esc(v.label)}: ${esc(v.value)} ${esc(v.unit)}`).join(' · ')}</p>` : ''}
     ${list('Symptoms', r.symptoms)}${list('Examination', r.examinations)}${list('Diagnosis', r.diagnosis)}
     <h4><span class="rx-sym">℞</span></h4>
-    ${r.medications.length ? `<table><thead><tr><th>#</th><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Timing</th><th>Duration</th></tr></thead><tbody>${r.medications.map((m, i) => `<tr><td>${i + 1}</td><td><b>${esc(m.brand)}</b>${m.instructions ? `<br><span style="color:var(--muted)">${esc(m.instructions)}</span>` : ''}</td><td>${esc(m.strength || '—')}</td><td>${esc(m.frequency ? fl[m.frequency] : '—')}</td><td>${esc(m.timing || '—')}</td><td>${esc(m.duration || '—')}</td></tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted)">No medicines added.</p>'}
+    ${r.medications.length ? `<div class="rx-table"><table><thead><tr><th>#</th><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Timing</th><th>Duration</th></tr></thead><tbody>${r.medications.map((m, i) => `<tr><td>${i + 1}</td><td><b>${esc(m.brand)}</b>${m.instructions ? `<br><span style="color:var(--muted)">${esc(m.instructions)}</span>` : ''}</td><td>${esc(m.strength || '—')}</td><td>${esc(m.frequency ? fl[m.frequency] : '—')}</td><td>${esc(m.timing || '—')}</td><td>${esc(m.duration || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted)">No medicines added.</p>'}
     ${list('Advice', r.advices)}${list('Investigations', r.investigations)}
     ${r.followup.text ? `<h4>Follow-up</h4><p>After ${esc(r.followup.text)}</p>` : ''}
     ${r.notes ? `<h4>Notes</h4><p>${esc(r.notes)}</p>` : ''}
@@ -1844,7 +1931,8 @@ function openPreview() {
 const LOG_COLS = [['time','Time'],['tester','Tester'],['input','Input'],['outcome','Outcome'],['heard_items','Heard items'],['heard_meds','Meds heard'],['usual_offered','Usual offered'],['usual_added','Usual added'],['fields_filled_from_usual','Fields filled from usual'],['flagged','Flagged'],['edited','Edited'],['unticked_or_removed','Unticked/removed'],['typed_by_doctor','Typed by doctor'],['added_to_rx','Added to Rx'],['review_seconds','Review time (s)'],['engine','Engine'],['model','Model'],['key_source','Key source'],['latency_ms','Latency (ms)'],['tokens_in','Tokens in'],['tokens_out','Tokens out'],['repair_attempts','Repair attempts']];
 function renderLog() {
   $('#log-count').textContent = S.log.length ? `${S.log.length} session${S.log.length === 1 ? '' : 's'} recorded` : 'No sessions yet. Run Voice Rx and they will appear here.';
-  $('#log-table').innerHTML = S.log.length ? `<table><thead><tr>${LOG_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${S.log.slice().reverse().map(r => `<tr>${LOG_COLS.map(c => `<td>${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+  const metrics = new Set(['latency_ms', 'tokens_in', 'tokens_out', 'review_seconds']);
+  $('#log-table').innerHTML = S.log.length ? `<table><thead><tr>${LOG_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${S.log.slice().reverse().map(r => `<tr>${LOG_COLS.map(c => `<td class="${metrics.has(c[0]) ? 'metric' : ''}">${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
 }
 function openLog() { $('#tester').value = S.tester; renderLog(); openModal('#testlog'); }
 $('#tester').addEventListener('input', e => { S.tester = e.target.value.trim(); saveLog(); });
@@ -1864,6 +1952,8 @@ renderRx();
 syncEngineUI();
 setVState('idle');
 const configReady = loadConfig();
+try { $('#disclaimer-bar').hidden = sessionStorage.getItem('rx-disclaimer-dismissed') === '1'; } catch (e) {}
+if (!compactPanel.matches) openVoice();
 
 </script>
 </body>
